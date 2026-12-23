@@ -179,7 +179,7 @@ Each entry has the `error`, its `errorMessage`, the `componentStack` and, for a 
 
 ### `/forms`
 
-Install `react-hook-form` 7.52 or later.
+Install `react-hook-form` 7.55 or later.
 
 ```tsx
 import { setServerErrors } from '@jsisques/react-kit/forms';
