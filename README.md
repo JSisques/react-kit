@@ -5,7 +5,7 @@
 
 React hooks and providers for the parts every application repeats: HTTP errors, queries, session, forms, lists. It complements [`@jsisques/ddd-kit`](https://github.com/JSisques/ddd-kit): ddd-kit defines the contracts without a framework, and this kit connects them to React.
 
-> **Status:** not on npm yet, and no module is implemented. The [roadmap](ROADMAP.md) lists what comes first.
+> **Status:** not on npm yet. Only `/http` is implemented; the [roadmap](ROADMAP.md) lists what comes next.
 
 ## Which kit does a piece belong to?
 
@@ -42,6 +42,41 @@ Each module is a subpath, so an application installs only the libraries of the m
 | `/errors` | Error boundary that writes to the `ILogger` port | `0.1.0` |
 | `/forms` | Shows the field errors of the server in react-hook-form | `0.1.0` |
 | `/list-state` | Keeps the filters, sorts and page of a list in the URL as a `Criteria` | `0.1.0` |
+
+### `/http`
+
+```ts
+import { createHttpClient } from '@jsisques/react-kit/http';
+
+const api = createHttpClient({
+  baseUrl: 'https://api.example.com',
+  headers: () => ({ Authorization: `Bearer ${getAccessToken()}` }),
+});
+
+const order = await api.get<Order>('/orders/1', { signal });
+await api.post<void>('/orders', { body: newOrder, idempotencyKey });
+
+const { orders } = await api.graphql<{ orders: Order[] }>('query Orders($status: String) { orders(status: $status) { id } }', {
+  variables: { status: 'open' },
+});
+```
+
+Every request carries an `x-correlation-id`. The type of the response is trusted, not validated.
+
+| What happens | What the call does |
+|---|---|
+| The server answers with an error, or GraphQL answers 200 with `errors` | Rejects with the `ProblemDetailsError` of the response |
+| The response is not JSON | Rejects with a `ProblemDetailsError` with code `UNKNOWN_ERROR` |
+| No response arrives | Rejects with a `ProblemDetailsError` with status 0 and code `NETWORK_ERROR_CODE` |
+| The `signal` cancels the request | Rejects with the reason of the signal, an `AbortError` by default |
+| The response has no body | Returns `undefined` |
+
+| Option | What it does |
+|---|---|
+| `baseUrl` | Goes before every path, without a trailing slash |
+| `graphqlPath` | Path of the GraphQL endpoint, `/graphql` by default |
+| `headers` | Returns the headers to add to each request. It can be async |
+| `onUnauthorized` | Runs after a 401. If it returns `true`, the request is repeated once with new `headers`. Sign in and refresh with a client that does not set it, or their own 401 would call it |
 
 ## Requirements
 
