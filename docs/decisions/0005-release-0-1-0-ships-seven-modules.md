@@ -7,7 +7,7 @@
 
 Release `0.1.0` ships `/http`, `/composition`, `/query`, `/session`, `/errors`, `/forms` and `/list-state`, in the order of the [roadmap](../../ROADMAP.md) and with one pull request each. The release waits until all of them are merged.
 
-After the first three, a React application in [scaffold](https://github.com/JSisques/scaffold/issues/26) tries their API before the others are built.
+A React application in [scaffold](https://github.com/JSisques/scaffold/issues/26) tries the API of the first modules before `/session`, `/forms` and `/list-state` are built.
 
 While the version is `0.x`, any minor release may break the API, as long as the `CHANGELOG` says so.
 

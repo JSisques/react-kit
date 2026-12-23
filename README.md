@@ -5,7 +5,7 @@
 
 React hooks and providers for the parts every application repeats: HTTP errors, queries, session, forms, lists. It complements [`@jsisques/ddd-kit`](https://github.com/JSisques/ddd-kit): ddd-kit defines the contracts without a framework, and this kit connects them to React.
 
-> **Status:** not on npm yet. Only `/http`, `/composition` and `/query` are implemented; the [roadmap](ROADMAP.md) lists what comes next.
+> **Status:** not on npm yet. Only `/http`, `/composition`, `/query` and `/errors` are implemented; the [roadmap](ROADMAP.md) lists what comes next.
 
 ## Which kit does a piece belong to?
 
@@ -144,6 +144,38 @@ function usePlaceOrder() {
 | `usePaginatedQuery` | Returns the page with `totalPages`, `hasPrevious` and `hasNext`, and keeps the previous page while the next one loads. It does not keep it when the scope changes |
 
 Importing `/query` types the error of every query and mutation as `ProblemDetailsError`.
+
+### `/errors`
+
+```tsx
+import { createRootErrorHandlers, ErrorBoundary } from '@jsisques/react-kit/errors';
+import { useQueryErrorResetBoundary } from '@tanstack/react-query';
+import { createRoot } from 'react-dom/client';
+
+// `logger` is an `ILogger` of the application
+createRoot(element, createRootErrorHandlers(logger)).render(<App />);
+
+function OrdersPage() {
+  const { reset } = useQueryErrorResetBoundary();
+  return (
+    <ErrorBoundary logger={logger} onReset={reset} fallback={({ error, retry }) => <OrdersError error={error} onRetry={retry} />}>
+      <Orders />
+    </ErrorBoundary>
+  );
+}
+```
+
+| Piece | What it does |
+|---|---|
+| `ErrorBoundary` | Shows the `fallback` of the application when a component below it fails to render, and logs the error with level `error`. `retry` calls `onReset` and renders the children again |
+| `createRootErrorHandlers` | Logs the errors that no boundary catches with level `error`, and the ones React recovers from with level `warn` |
+
+Each entry has the `error`, its `errorMessage`, the `componentStack` and, for a `ProblemDetailsError`, its `code`.
+
+- React boundaries do not catch the errors of event handlers or of promises.
+- A query reaches the boundary only with `throwOnError`. `onReset={reset}` lets it run again on retry.
+- `createRootErrorHandlers` replaces the console report of React for uncaught and recoverable errors, so the logger must write them somewhere.
+- In the browser, write your own `ILogger` adapter. `ConsoleLogger` is exported from `@jsisques/ddd-kit/infrastructure`, which imports `node:async_hooks`.
 
 ## Requirements
 

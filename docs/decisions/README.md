@@ -14,3 +14,4 @@ Each file records one decision: what was decided, why, and what it costs.
 | [0008](0008-how-http-reports-failures-and-repeats-a-401.md) | How /http reports failures and repeats a 401 | Accepted |
 | [0009](0009-the-application-builds-its-dependencies.md) | The application builds its dependencies | Accepted |
 | [0010](0010-how-query-retries-and-invalidates.md) | How /query retries, invalidates and types errors | Accepted |
+| [0011](0011-errors-are-logged-inside-and-outside-the-boundary.md) | Errors are logged inside and outside the boundary | Accepted |
