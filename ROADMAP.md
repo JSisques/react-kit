@@ -13,9 +13,9 @@ Decided by [ADR-0005](docs/decisions/0005-release-0-1-0-ships-seven-modules.md).
 | 1 | `/http`: REST and GraphQL client with Problem Details | [#1](https://github.com/JSisques/react-kit/issues/1) |
 | 2 | `/composition`: ports and use cases through a typed context | [#2](https://github.com/JSisques/react-kit/issues/2) |
 | 3 | `/query`: keys, retries, typed errors and pagination | [#3](https://github.com/JSisques/react-kit/issues/3) |
-| 4 | A React application in scaffold, which tries the first three modules before the rest are built | [scaffold#26](https://github.com/JSisques/scaffold/issues/26) |
-| 5 | `/session`: zustand store, token refresh and sign out | [#4](https://github.com/JSisques/react-kit/issues/4) |
-| 6 | `/errors`: error boundary with `ILogger` | [#5](https://github.com/JSisques/react-kit/issues/5) |
+| 4 | `/errors`: error boundary with `ILogger` | [#5](https://github.com/JSisques/react-kit/issues/5) |
+| 5 | A React application in scaffold, which tries the first modules before the rest are built | [scaffold#26](https://github.com/JSisques/scaffold/issues/26) |
+| 6 | `/session`: zustand store, token refresh and sign out | [#4](https://github.com/JSisques/react-kit/issues/4) |
 | 7 | `/forms`: field errors of the server | [#6](https://github.com/JSisques/react-kit/issues/6) |
 | 8 | `/list-state`: `Criteria` in the URL. Waits for [ddd-kit#449](https://github.com/JSisques/ddd-kit/issues/449) | [#7](https://github.com/JSisques/react-kit/issues/7) |
 
