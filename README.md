@@ -5,7 +5,7 @@
 
 React hooks and providers for the parts every application repeats: HTTP errors, queries, session, forms, lists. It complements [`@jsisques/ddd-kit`](https://github.com/JSisques/ddd-kit): ddd-kit defines the contracts without a framework, and this kit connects them to React.
 
-> **Status:** not on npm yet. Only `/http`, `/composition`, `/query` and `/errors` are implemented; the [roadmap](ROADMAP.md) lists what comes next.
+> **Status:** not on npm yet. Only `/http`, `/composition`, `/query`, `/errors` and `/forms` are implemented; the [roadmap](ROADMAP.md) lists what comes next.
 
 ## Which kit does a piece belong to?
 
@@ -176,6 +176,49 @@ Each entry has the `error`, its `errorMessage`, the `componentStack` and, for a 
 - A query reaches the boundary only with `throwOnError`. `onReset={reset}` lets it run again on retry.
 - `createRootErrorHandlers` replaces the console report of React for uncaught and recoverable errors, so the logger must write them somewhere.
 - In the browser, write your own `ILogger` adapter. `ConsoleLogger` is exported from `@jsisques/ddd-kit/infrastructure`, which imports `node:async_hooks`.
+
+### `/forms`
+
+Install `react-hook-form` 7.52 or later.
+
+```tsx
+import { setServerErrors } from '@jsisques/react-kit/forms';
+import { useMutation } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+
+function OrderForm() {
+  const form = useForm<NewOrder>();
+  const { errors } = form.formState;
+  const { mutate } = useMutation({
+    mutationFn: (order: NewOrder) => placeOrder.execute(order),
+    onError: (error) => {
+      if (!setServerErrors(form, error)) showToast(error);
+    },
+  });
+
+  return (
+    <form onSubmit={form.handleSubmit((order) => mutate(order))}>
+      <input {...form.register('email')} />
+      <p>{errors.email?.message}</p>
+      <p>{errors.root?.server?.message}</p>
+      <button type="submit">Send</button>
+    </form>
+  );
+}
+```
+
+| What happens | What `setServerErrors` does |
+|---|---|
+| A field error names a rendered field | Sets it on that field, with type `server`, and returns `true` |
+| A field error names a field that the form does not render, or no longer renders | Adds it to `errors.root.server` and returns `true` |
+| A field error names a list of `useFieldArray` that has `rules` | Sets it on `errors.<list>.root`, as react-hook-form does, and returns `true`. Without `rules`, it goes to `errors.root.server` |
+| The error is about the whole request | Adds it to `errors.root.server` and returns `true` |
+| A `ProblemDetailsError` without issues, or any other error | Changes nothing and returns `false` |
+
+- Several messages for one target are joined with `\n`. Use `white-space: pre-line` to show one per line.
+- The names of the form must match those of the server, such as `items.0.sku`. There is no mapping.
+- The kit shows the text of the server. Translating it stays in the application.
+- `/query` types the error of `useMutation`, but `setServerErrors` accepts any `unknown` error.
 
 ## Requirements
 
