@@ -11,3 +11,4 @@ Each file records one decision: what was decided, why, and what it costs.
 | [0005](0005-release-0-1-0-ships-seven-modules.md) | Release 0.1.0 ships seven modules | Accepted |
 | [0006](0006-one-fetch-client-for-rest-and-graphql.md) | One fetch client for REST and GraphQL | Accepted |
 | [0007](0007-the-access-token-stays-in-memory.md) | The access token stays in memory | Accepted |
+| [0008](0008-how-http-reports-failures-and-repeats-a-401.md) | How /http reports failures and repeats a 401 | Accepted |
