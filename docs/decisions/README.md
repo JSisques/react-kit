@@ -1,0 +1,13 @@
+# Architecture Decision Records
+
+Each file records one decision: what was decided, why, and what it costs.
+
+| ADR | Decision | Status |
+|-----|----------|--------|
+| [0001](0001-the-kit-connects-ddd-kit-to-react.md) | The kit connects ddd-kit to React | Accepted |
+| [0002](0002-hooks-and-use-cases-with-tanstack-query-and-zustand.md) | Hooks and use cases, with TanStack Query and zustand | Accepted |
+| [0003](0003-one-package-with-a-subpath-per-module.md) | One package with a subpath per module | Accepted |
+| [0004](0004-the-kit-supports-react-19-on-the-client-only.md) | The kit supports React 19 on the client only | Accepted |
+| [0005](0005-release-0-1-0-ships-seven-modules.md) | Release 0.1.0 ships seven modules | Accepted |
+| [0006](0006-one-fetch-client-for-rest-and-graphql.md) | One fetch client for REST and GraphQL | Accepted |
+| [0007](0007-the-access-token-stays-in-memory.md) | The access token stays in memory | Accepted |
