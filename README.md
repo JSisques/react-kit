@@ -5,7 +5,7 @@
 
 React hooks and providers for the parts every application repeats: HTTP errors, queries, session, forms, lists. It complements [`@jsisques/ddd-kit`](https://github.com/JSisques/ddd-kit): ddd-kit defines the contracts without a framework, and this kit connects them to React.
 
-> **Status:** not on npm yet. Only `/http` and `/composition` are implemented; the [roadmap](ROADMAP.md) lists what comes next.
+> **Status:** not on npm yet. Only `/http`, `/composition` and `/query` are implemented; the [roadmap](ROADMAP.md) lists what comes next.
 
 ## Which kit does a piece belong to?
 
@@ -108,6 +108,42 @@ A test or a story replaces one dependency and keeps the others:
 ```tsx
 <OrdersProvider value={{ ...orders, placeOrder: fakePlaceOrder }}>
 ```
+
+### `/query`
+
+Install `@tanstack/react-query` 5.55 or later.
+
+```tsx
+import { criteriaToQueryString } from '@jsisques/ddd-kit/presentation';
+import { createQueryClient, createQueryKeys, usePaginatedQuery } from '@jsisques/react-kit/query';
+
+const queryClient = createQueryClient(); // for the QueryClientProvider of TanStack Query
+
+const orderKeys = createQueryKeys('orders');
+
+function useOrderList(criteria: Criteria) {
+  return usePaginatedQuery({
+    queryKey: orderKeys.list(criteria),
+    queryFn: ({ signal }) => api.get<IPageData<Order>>(`/orders?${criteriaToQueryString(criteria)}`, { signal }),
+  });
+}
+
+function usePlaceOrder() {
+  const { placeOrder } = useOrders();
+  return useMutation({
+    mutationFn: (order: NewOrder) => placeOrder.execute(order),
+    meta: { invalidates: [orderKeys.all] },
+  });
+}
+```
+
+| Piece | What it does |
+|---|---|
+| `createQueryClient` | Takes the options of `QueryClient`, which win over the defaults of the kit. It repeats a query up to three times when no response arrives or on a 5xx, never on a 4xx. After a mutation succeeds, it invalidates the keys in `meta.invalidates` |
+| `createQueryKeys` | Gives `all`, `list(params)` and `detail(id)`. A second argument, such as `createQueryKeys('orders', tenantId)`, goes in every key |
+| `usePaginatedQuery` | Returns the page with `totalPages`, `hasPrevious` and `hasNext`, and keeps the previous page while the next one loads. It does not keep it when the scope changes |
+
+Importing `/query` types the error of every query and mutation as `ProblemDetailsError`.
 
 ## Requirements
 

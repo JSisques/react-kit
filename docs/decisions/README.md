@@ -13,3 +13,4 @@ Each file records one decision: what was decided, why, and what it costs.
 | [0007](0007-the-access-token-stays-in-memory.md) | The access token stays in memory | Accepted |
 | [0008](0008-how-http-reports-failures-and-repeats-a-401.md) | How /http reports failures and repeats a 401 | Accepted |
 | [0009](0009-the-application-builds-its-dependencies.md) | The application builds its dependencies | Accepted |
+| [0010](0010-how-query-retries-and-invalidates.md) | How /query retries, invalidates and types errors | Accepted |
