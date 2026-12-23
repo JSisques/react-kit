@@ -15,3 +15,4 @@ Each file records one decision: what was decided, why, and what it costs.
 | [0009](0009-the-application-builds-its-dependencies.md) | The application builds its dependencies | Accepted |
 | [0010](0010-how-query-retries-and-invalidates.md) | How /query retries, invalidates and types errors | Accepted |
 | [0011](0011-errors-are-logged-inside-and-outside-the-boundary.md) | Errors are logged inside and outside the boundary | Accepted |
+| [0012](0012-server-errors-go-to-the-field-with-the-same-name.md) | Server errors go to the field with the same name | Accepted |
