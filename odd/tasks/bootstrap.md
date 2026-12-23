@@ -23,7 +23,7 @@ The modules themselves are not part of this feature: each one has its own issue.
 - [x] T2 (S1-S8, S10) README, ROADMAP, ADRs and operations docs. Inline.
 - [x] T3 (S9) Issue in ddd-kit. Inline.
 - [x] T4 (S6, S11) GitHub settings, labels, milestones and issues. Inline.
-- [ ] T5 (S11) Pull request, CI and branch protection as in nestjs-kit. Inline.
+- [x] T5 (S11) Pull request, CI and branch protection as in nestjs-kit. Inline.
 
 ## Log
 
@@ -36,3 +36,4 @@ The modules themselves are not part of this feature: each one has its own issue.
 - L7: Two slices, the scaffold (T1) and the documentation (T2), in one pull request, as in nestjs-kit.
 - L8: Native review of `main..41f8215` approved with five advisory findings, and independent verification found no blockers. Both asked for the rule that keeps the `0.1.0` release pull request open; it is now in the release guide. Left as they are, because ddd-kit and nestjs-kit share them: Renovate automerge, and `npm@latest` in `publish.yml`.
 - L9: T5: the first CI run failed in `pnpm install --frozen-lockfile`. The lockfile had been written with `pmOnFail=ignore`, which leaves out `packageManagerDependencies`. It was written again without that setting, and the section is identical to the one of nestjs-kit.
+- L10: T5 done: pull request #8 with CI and CodeQL green on `d1c3697`, on Node.js 20.19.0, 22.13.0, 24.0.0 and 26. `main` has the same protection as nestjs-kit. Merging is the decision of the owner.
