@@ -5,7 +5,7 @@
 
 React hooks and providers for the parts every application repeats: HTTP errors, queries, session, forms, lists. It complements [`@jsisques/ddd-kit`](https://github.com/JSisques/ddd-kit): ddd-kit defines the contracts without a framework, and this kit connects them to React.
 
-> **Status:** not on npm yet. Only `/http` is implemented; the [roadmap](ROADMAP.md) lists what comes next.
+> **Status:** not on npm yet. Only `/http` and `/composition` are implemented; the [roadmap](ROADMAP.md) lists what comes next.
 
 ## Which kit does a piece belong to?
 
@@ -77,6 +77,37 @@ Every request carries an `x-correlation-id`. The type of the response is trusted
 | `graphqlPath` | Path of the GraphQL endpoint, `/graphql` by default |
 | `headers` | Returns the headers to add to each request. It can be async |
 | `onUnauthorized` | Runs after a 401. If it returns `true`, the request is repeated once with new `headers`. Sign in and refresh with a client that does not set it, or their own 401 would call it |
+
+### `/composition`
+
+```tsx
+import { createComposition } from '@jsisques/react-kit/composition';
+
+interface OrdersDependencies {
+  placeOrder: PlaceOrder;
+  listOrders: ListOrders;
+}
+
+export const [OrdersProvider, useOrders] = createComposition<OrdersDependencies>('Orders');
+
+// Where the application starts, outside any component
+const orders = { placeOrder: new PlaceOrder(api), listOrders: new ListOrders(api) };
+
+<OrdersProvider value={orders}>
+  <App />
+</OrdersProvider>;
+
+// In a component
+const { placeOrder } = useOrders();
+```
+
+Call `createComposition` once for the application, or once per bounded context. The hook throws outside its provider, with the name in the message.
+
+A test or a story replaces one dependency and keeps the others:
+
+```tsx
+<OrdersProvider value={{ ...orders, placeOrder: fakePlaceOrder }}>
+```
 
 ## Requirements
 
