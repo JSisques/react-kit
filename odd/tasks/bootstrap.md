@@ -19,10 +19,10 @@ The modules themselves are not part of this feature: each one has its own issue.
 
 ## Tasks
 
-- [ ] T1 (S1, S3, S11) Scaffold the package, CI, CodeQL, release-please, publish and Renovate. Inline.
-- [ ] T2 (S1-S8, S10) README, ROADMAP, ADRs and operations docs. Inline.
-- [ ] T3 (S9) Issue in ddd-kit. Inline.
-- [ ] T4 (S6, S11) GitHub settings, labels, milestones and issues. Inline.
+- [x] T1 (S1, S3, S11) Scaffold the package, CI, CodeQL, release-please, publish and Renovate. Inline.
+- [x] T2 (S1-S8, S10) README, ROADMAP, ADRs and operations docs. Inline.
+- [x] T3 (S9) Issue in ddd-kit. Inline.
+- [x] T4 (S6, S11) GitHub settings, labels, milestones and issues. Inline.
 - [ ] T5 (S11) Pull request, CI and branch protection as in nestjs-kit. Inline.
 
 ## Log
@@ -31,3 +31,6 @@ The modules themselves are not part of this feature: each one has its own issue.
 - L2 (user, verbatim): "Lo unico, me gusta usar zustand para el tema estados"
 - L3 (user decisions): S2-S6, chosen from two questionnaires. First consumer: "scaffold que es un template aunque gardenia ya tiene cosas mira gardenia-web de sisques labs"
 - L4 (user, verbatim): "Lo de fuera del kit añadelo al roadmap para no perderlo, sobre los puntos abiertos: 1. me parece bien lo que propons. 2. Crea la issue en ddd-kit para hacerlo. 3. ok y si arranca la puesta en marcha"
+- L5: `main` starts with a minimal commit so the scaffold goes through a pull request. T1 is `2ad0cef`; `pnpm check` passes. happy-dom instead of jsdom, whose current version needs Node.js 22.22 or later.
+- L6: T3 is https://github.com/JSisques/ddd-kit/issues/449. T4 created issues #1 to #7, the module labels and the milestones "Release 0.1.0" and "Later". Scaffold already had its own issue for the React application, scaffold#26, so none was added.
+- L7: Two slices, the scaffold (T1) and the documentation (T2), in one pull request, as in nestjs-kit.
