@@ -97,6 +97,23 @@ describe('setServerErrors', () => {
     expect(onValid).toHaveBeenCalledTimes(1);
   });
 
+  it('should keep the errors of the items in place when the list had only an error of its own', async () => {
+    const { result } = renderHook(() => {
+      const list = useForm<IOrder>({ defaultValues: { items: [{ sku: 'a' }, { sku: '' }] } });
+      const { remove } = useFieldArray({ control: list.control, name: 'items', rules: { minLength: 1 } });
+      list.register('items.0.sku');
+      list.register('items.1.sku', { required: 'Required' });
+      return { list, remove, errors: list.formState.errors };
+    });
+    act(() => void setServerErrors(result.current.list, problem(issue('items', 'Too few'))));
+    expect(result.current.errors.items?.root?.message).toBe('Too few');
+
+    await act(async () => void (await result.current.list.trigger('items.1.sku')));
+    act(() => result.current.remove(0));
+
+    expect(result.current.errors.items?.[0]?.sku?.message).toBe('Required');
+  });
+
   it('should show the error of a field of a Controller', () => {
     render(<OrderForm />);
 
@@ -123,6 +140,46 @@ describe('setServerErrors', () => {
 
     expect(text('root')).toBe('Expired');
     expect(text('coupon')).toBe('');
+  });
+
+  it('should show the error of a Controller that is no longer rendered as a form error', () => {
+    function NoteForm({ withNote = true }: { withNote?: boolean }) {
+      form = useForm<IOrder>({ defaultValues: { note: '' } });
+      return (
+        <>
+          {withNote && <Controller control={form.control} name="note" render={({ field }) => <textarea {...field} />} />}
+          <p data-testid="root">{form.formState.errors.root?.server?.message}</p>
+        </>
+      );
+    }
+    const { rerender } = render(<NoteForm />);
+    rerender(<NoteForm withNote={false} />);
+
+    set(problem(issue('note', 'Too long')));
+
+    expect(text('root')).toBe('Too long');
+  });
+
+  it('should show the error of a list with rules that is no longer rendered as a form error', () => {
+    function Items() {
+      useFieldArray({ control: form.control, name: 'items', rules: { minLength: 1 } });
+      return null;
+    }
+    function ItemsForm({ withItems = true }: { withItems?: boolean }) {
+      form = useForm<IOrder>({ defaultValues: { items: [{ sku: 'a' }] } });
+      return (
+        <>
+          {withItems && <Items />}
+          <p data-testid="root">{form.formState.errors.root?.server?.message}</p>
+        </>
+      );
+    }
+    const { rerender } = render(<ItemsForm />);
+    rerender(<ItemsForm withItems={false} />);
+
+    set(problem(issue('items', 'Too few')));
+
+    expect(text('root')).toBe('Too few');
   });
 
   it('should join the messages of the same target', () => {

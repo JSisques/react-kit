@@ -67,7 +67,7 @@
     "@jsisques/ddd-kit": "^0.4.0",
     "@tanstack/react-query": "^5.55.0",
     "react": "^19.0.0",
-    "react-hook-form": "^7.52.0"
+    "react-hook-form": "^7.55.0"
   },
   "peerDependenciesMeta": {
     "@tanstack/react-query": {

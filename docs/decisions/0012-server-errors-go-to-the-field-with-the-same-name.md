@@ -22,6 +22,7 @@ Translating depends on the i18n library of each project.
 
 ## Consequences
 
-- To know if a field is rendered, the kit reads `control._fields` and `control._names`, which react-hook-form does not document. The tests cover it on the lowest and the current version.
+- The kit uses `control._fields`, `control._names` and `control._formState`, which react-hook-form does not document: to know if a field is rendered, and to keep the errors of a list in an array, so they move with its items. The tests cover it on the lowest and the current version.
+- The lowest version is 7.55, the first one that marks a `useFieldArray` with `rules` as removed when it leaves the screen.
 - A form with other names than the server sees its errors as form errors.
 - The application translates the errors, if it needs to.
