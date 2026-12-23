@@ -12,7 +12,7 @@ Both steps need the owner's accounts:
 ## Release
 
 1. Every push to `main` runs `release-please.yml`. It opens or updates a release pull request once there is a commit that changes the version: `feat`, `fix`, `perf` or a breaking change.
-2. Merging that pull request creates the tag and the GitHub release.
+2. Merging that pull request creates the tag and the GitHub release. Leave the one of `0.1.0` open until its seven modules are merged ([ADR-0005](../decisions/0005-release-0-1-0-ships-seven-modules.md)).
 3. The release triggers `publish.yml`, which runs `pnpm check` and publishes with OIDC. To repeat it, run the workflow by hand with the tag.
 
 Pull requests are squashed, so their title is the commit that release-please reads. Mark a breaking change in the title with `!`, for example `feat(query)!: ...`. While the version is `0.x` it bumps the minor version.

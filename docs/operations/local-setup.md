@@ -23,7 +23,7 @@ pnpm check
 | `test` | Runs every test once, in happy-dom |
 | `build` | Compiles `src` without specs to `dist`. It does not empty `dist` first |
 
-`pnpm install` warns that `eslint-plugin-react` and `eslint-plugin-jsx-a11y` do not declare support for ESLint 10. The shared configuration adapts them.
+`pnpm install` warns that `eslint-plugin-react` and `eslint-plugin-jsx-a11y` do not declare support for ESLint 10. The shared configuration adapts them. On Node.js 20 it also warns that Vitest 5 does not declare support for that version; CI checks that the tests still run there.
 
 CI repeats the check on the lowest version of each Node.js line in `engines`. Change the matrix of `ci.yml` when `engines` changes, and add every new job to the `needs` of `ci-ok`, the job that the branch protection of `main` requires. CodeQL runs in its own workflow and is required apart.
 
