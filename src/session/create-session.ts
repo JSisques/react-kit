@@ -108,6 +108,8 @@ export function createSession<TCredentials>({ port, queryClient }: ISessionOptio
         if (store.getState().status === 'signed-in') closeHere();
         const tokens = await port.signIn(credentials);
         closeEverywhere();
+        // Also when there was no session to close: a mutation of the previous user may have written after it closed.
+        queryClient.clear();
         open(tokens);
       }),
     refresh: async () => {

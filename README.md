@@ -203,7 +203,8 @@ function App() {
 Closing the session empties the TanStack Query cache. The access token is only in memory, and the kit never sees the refresh token.
 
 - The session requests of all the tabs wait for each other, so one that hangs stops the rest. Set a limit in the port, such as `signal: AbortSignal.timeout(10_000)`.
-- A mutation that is still running when the session closes can write in the cache again if its `onSuccess` calls `setQueryData`.
+- Signing in empties it too, with the public data that was loaded without a session.
+- A mutation that is still running when the next user signs in can write in the cache again, if its `onSuccess` or `onError` calls `setQueryData`.
 
 The backend has to:
 

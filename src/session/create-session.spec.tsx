@@ -245,14 +245,15 @@ describe('signIn', () => {
     await screen.findByText('data of bob');
   });
 
-  it('should not cancel the queries of a page without session', async () => {
+  it('should drop what a late mutation of the previous user wrote after the session closed', async () => {
     const { queryClient, session } = openTab();
+    await session.refresh();
     await session.signOut();
-    queryClient.setQueryData(['public'], 'plans');
+    queryClient.setQueryData(['orders'], ['private']);
 
-    await session.signIn({ email: 'a@example.com' });
+    await session.signIn({ email: 'b@example.com' });
 
-    expect(queryClient.getQueryData(['public'])).toBe('plans');
+    expect(queryClient.getQueryData(['orders'])).toBeUndefined();
   });
 });
 
@@ -287,6 +288,20 @@ describe('signOut', () => {
     expect(port.signOut).toHaveBeenCalledTimes(1);
     expect(queryClient.getQueryCache().getAll()).toEqual([]);
     unsubscribe();
+  });
+
+  it('should not cancel the queries of the sign in page when the server answers', async () => {
+    const { port, queryClient, session } = openTab();
+    await session.refresh();
+    const answer = deferred<void>();
+    port.signOut.mockReturnValue(answer.promise);
+
+    const signingOut = session.signOut();
+    queryClient.setQueryData(['public'], 'plans');
+    answer.resolve();
+    await signingOut;
+
+    expect(queryClient.getQueryData(['public'])).toBe('plans');
   });
 
   it('should close the session here and reject when the server does not answer', async () => {
