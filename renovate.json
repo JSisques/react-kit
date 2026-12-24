@@ -5,13 +5,24 @@
   "prHourlyLimit": 2,
   "prConcurrentLimit": 3,
   "platformAutomerge": true,
-  "automerge": true,
+  "minimumReleaseAge": "3 days",
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 6am on monday"],
+    "minimumReleaseAge": null,
     "automerge": true
   },
   "packageRules": [
+    {
+      "description": "Merge minor and patch updates on their own. A person merges the major ones",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "A person merges every update of the workflows, because they can publish the package",
+      "matchManagers": ["github-actions"],
+      "automerge": false
+    },
     {
       "description": "Keep Renovate out of release-please state: never touch release manifest or changelogs",
       "matchFileNames": [".release-please-manifest.json", "CHANGELOG.md", "**/CHANGELOG.md"],

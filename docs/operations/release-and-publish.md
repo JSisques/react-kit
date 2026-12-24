@@ -17,6 +17,19 @@ Both steps need the owner's accounts:
 
 Pull requests are squashed, so their title is the commit that release-please reads. Mark a breaking change in the title with `!`, for example `feat(query)!: ...`. While the version is `0.x` it bumps the minor version.
 
+## Dependency updates
+
+Renovate opens the updates on Mondays. Except for the lockfile, it waits three days after each version comes out, which gives time to find out that a version is malicious.
+
+| Update | Who merges it |
+|---|---|
+| Minor and patch of a library or of pnpm | Renovate, when the required checks pass |
+| Major | A person |
+| Actions and Node.js of the workflows | A person, because `publish.yml` and `release-please.yml` can publish or write in the repository |
+| Lockfile | Renovate, when the required checks pass. pnpm leaves out versions of less than one day |
+
+Pin every action to a commit, with its version in a comment. `publish.yml` also pins the exact version of Node.js, which fixes the version of npm that publishes.
+
 ## Verify
 
 The `publish` run is green and `npm view @jsisques/react-kit version` prints the new version.
