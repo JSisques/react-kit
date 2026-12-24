@@ -6,6 +6,7 @@ import {
   withClientHeaders,
 } from '@jsisques/ddd-kit/presentation';
 import { toNetworkError } from './network-error.js';
+import { parseJson } from './parse-json.js';
 
 export interface IHttpClientOptions {
   /** Goes before every path, without a trailing slash. Empty when the API shares the origin of the page. */
@@ -143,13 +144,4 @@ function readGraphQL(response: Response, text: string): unknown {
   const hasErrors = Array.isArray(body?.errors) && body.errors.length > 0;
   if (response.ok && !hasErrors && body?.data) return body.data;
   throw toProblemDetailsErrorFromGraphQL(body, response.status);
-}
-
-/** `undefined` when the text is not JSON, such as the HTML page of a proxy. */
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
 }

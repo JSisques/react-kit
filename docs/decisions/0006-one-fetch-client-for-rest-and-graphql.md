@@ -1,6 +1,6 @@
 # ADR-0006: One fetch client for REST and GraphQL
 
-- **Status:** Accepted
+- **Status:** Accepted. [ADR-0015](0015-the-kit-ships-adapters-for-axios-and-apollo.md) replaces the last consequence
 - **Date:** 2026-12-23
 
 ## Decision

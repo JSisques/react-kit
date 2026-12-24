@@ -33,6 +33,14 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./apollo": {
+      "types": "./dist/apollo/index.d.ts",
+      "default": "./dist/apollo/index.js"
+    },
+    "./axios": {
+      "types": "./dist/axios/index.d.ts",
+      "default": "./dist/axios/index.js"
+    },
     "./composition": {
       "types": "./dist/composition/index.d.ts",
       "default": "./dist/composition/index.js"
@@ -72,17 +80,29 @@
     "prepack": "pnpm build"
   },
   "peerDependencies": {
+    "@apollo/client": "^4.0.0",
     "@jsisques/ddd-kit": "^0.5.0",
     "@tanstack/react-query": "^5.55.0",
+    "axios": "^1.12.2",
     "react": "^19.0.0",
     "react-hook-form": "^7.55.0",
+    "rxjs": "^7.5.5",
     "zustand": "^5.0.0"
   },
   "peerDependenciesMeta": {
+    "@apollo/client": {
+      "optional": true
+    },
     "@tanstack/react-query": {
       "optional": true
     },
+    "axios": {
+      "optional": true
+    },
     "react-hook-form": {
+      "optional": true
+    },
+    "rxjs": {
       "optional": true
     },
     "zustand": {
@@ -90,6 +110,7 @@
     }
   },
   "devDependencies": {
+    "@apollo/client": "^4.3.12",
     "@jsisques/ddd-kit": "^0.5.0",
     "@jsisques/eslint-config": "^0.4.0",
     "@tanstack/react-query": "^5.108.9",
@@ -97,14 +118,17 @@
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "axios": "^1.23.0",
     "eslint": "^10.16.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "graphql": "^17.1.0",
     "happy-dom": "^21.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.94.0",
+    "rxjs": "^7.8.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2",
     "zustand": "^5.1.1"
