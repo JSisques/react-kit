@@ -1,3 +1,16 @@
+---
+title: "ADR-0015: The kit supports React Native"
+owner: JSisques
+sources:
+  - package.json
+  - vitest.config.ts
+  - src/session/create-session.ts
+  - src/list-state/use-memory-list-url.ts
+  - tests/react-native/**
+verified: 69ef31c
+status: current
+---
+
 # ADR-0015: The kit supports React Native
 
 - **Status:** Accepted

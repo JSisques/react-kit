@@ -1,3 +1,11 @@
+---
+title: "Architecture Decision Records"
+owner: JSisques
+sources: # none: this list describes the ADRs next to it, not code
+verified: 69ef31c # when the list was last compared with the ADRs
+status: current
+---
+
 # Architecture Decision Records
 
 Each file records one decision: what was decided, why, and what it costs.

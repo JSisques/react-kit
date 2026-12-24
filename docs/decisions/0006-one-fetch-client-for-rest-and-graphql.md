@@ -1,3 +1,12 @@
+---
+title: "ADR-0006: One fetch client for REST and GraphQL"
+owner: JSisques
+sources:
+  - src/http/*.ts
+verified: 69ef31c
+status: current
+---
+
 # ADR-0006: One fetch client for REST and GraphQL
 
 - **Status:** Accepted. [ADR-0016](0016-the-kit-ships-adapters-for-axios-and-apollo.md) replaces the last consequence

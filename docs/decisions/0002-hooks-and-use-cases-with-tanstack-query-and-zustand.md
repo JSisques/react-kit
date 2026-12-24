@@ -1,3 +1,12 @@
+---
+title: "ADR-0002: Hooks and use cases, with TanStack Query and zustand"
+owner: JSisques
+sources:
+  - src/*/index.ts
+verified: 69ef31c
+status: current
+---
+
 # ADR-0002: Hooks and use cases, with TanStack Query and zustand
 
 - **Status:** Accepted

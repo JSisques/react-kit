@@ -1,3 +1,13 @@
+---
+title: "ADR-0011: Errors are logged inside and outside the boundary"
+owner: JSisques
+sources:
+  - src/errors/*.ts
+  - src/errors/*.tsx
+verified: 69ef31c
+status: current
+---
+
 # ADR-0011: Errors are logged inside and outside the boundary
 
 - **Status:** Accepted

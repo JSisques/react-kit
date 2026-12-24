@@ -1,3 +1,14 @@
+---
+title: "ADR-0016: The kit ships adapters for axios and Apollo"
+owner: JSisques
+sources:
+  - package.json
+  - src/axios/*.ts
+  - src/apollo/*.ts
+verified: 69ef31c
+status: current
+---
+
 # ADR-0016: The kit ships adapters for axios and Apollo
 
 - **Status:** Accepted
