@@ -21,14 +21,20 @@ interface IMarkedConfig extends InternalAxiosRequestConfig {
 /**
  * Makes every request of an axios instance reject with a `ProblemDetailsError` when it fails. Call it after
  * adding the request and response interceptors of the application. A repeated request starts again from the
- * original one, so the request interceptors run on it once; the response interceptors run again.
+ * original one, so the request interceptors run on it once; the response interceptors run again. A `FormData`
+ * or a `URLSearchParams` is not copied: an interceptor that needs to change it assigns a new one.
  */
 export function addProblemDetails(instance: AxiosInstance, options: IAxiosProblemDetailsOptions = {}): void {
   // axios runs the request interceptors from the last one added, so this one sees the request before the others.
   instance.interceptors.request.use((config: IMarkedConfig) => {
     if (!config.isRepeated) {
-      // The headers are copied because the interceptors change them.
-      const original: IMarkedConfig = { ...config, headers: new AxiosHeaders(config.headers) };
+      // Copied because the interceptors change them.
+      const original: IMarkedConfig = {
+        ...config,
+        headers: new AxiosHeaders(config.headers),
+        data: copy(config.data),
+        params: copy(config.params),
+      };
       // A config that is sent again by hand still has the copy of its first time.
       delete original.originalConfig;
       config.originalConfig = original;
@@ -48,6 +54,15 @@ export function addProblemDetails(instance: AxiosInstance, options: IAxiosProble
     const repeated: IMarkedConfig = { ...original, isRepeated: true };
     return instance.request(repeated);
   });
+}
+
+/** Copies plain objects and arrays, at any depth. Any other value, such as a `FormData` or a `Date`, is the same one. */
+function copy(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(copy);
+  if (typeof value !== 'object' || value === null) return value;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, copy(item)]));
 }
 
 async function toProblem(error: AxiosError): Promise<ProblemDetailsError> {

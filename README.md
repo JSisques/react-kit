@@ -132,6 +132,7 @@ const { data } = await apollo.query({ query: ORDERS, context: { fetchOptions: { 
 - `onUnauthorized` works as in `/http`: when it returns `true`, the request is repeated once. Without it, the 401 rejects.
 - The requests of the session `port` need a client without `onUnauthorized`, as in `/http`.
 - A request without a response, a response that is not problem details and a cancelled request reject as in `/http`. The exception is axios, which gives as text a 200 that is not JSON.
+- With axios, an interceptor that changes a `FormData` or a `URLSearchParams` has to assign a new one. A change in the same object would be applied again on the repeated request.
 - With Apollo, call `client.query` and `client.mutate` from TanStack Query, not the hooks of Apollo. Any error of the response rejects, even with partial data; keep the `errorPolicy` that Apollo has by default.
 - The adapters do not add `x-correlation-id` or `idempotency-key`.
 
