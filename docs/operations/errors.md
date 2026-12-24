@@ -4,7 +4,7 @@ owner: JSisques
 sources:
   - src/**/*.ts
   - src/**/*.tsx
-verified: 69ef31c
+verified: f2d838a
 status: current
 ---
 

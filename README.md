@@ -5,7 +5,7 @@
 
 React hooks and providers for the parts every application repeats: HTTP errors, queries, session, forms, lists. It complements [`@jsisques/ddd-kit`](https://github.com/JSisques/ddd-kit): ddd-kit defines the contracts without a framework, and this kit connects them to React.
 
-> **Status:** not on npm yet. Every module is implemented; the [roadmap](ROADMAP.md) lists what comes next.
+> **Status:** `0.x`. A minor release can break the API, and the [changelog](CHANGELOG.md) says when. The [roadmap](ROADMAP.md) lists what comes next.
 
 ## Which kit does a piece belong to?
 
@@ -132,7 +132,7 @@ const { data } = await apollo.query({ query: ORDERS, context: { fetchOptions: { 
 - `onUnauthorized` works as in `/http`: when it returns `true`, the request is repeated once. Without it, the 401 rejects.
 - The requests of the session `port` need a client without `onUnauthorized`, as in `/http`.
 - A request without a response, a response that is not problem details and a cancelled request reject as in `/http`. The exception is axios, which gives as text a 200 that is not JSON.
-- With axios, an interceptor that changes a `FormData` or a `URLSearchParams` has to assign a new one. A change in the same object would be applied again on the repeated request.
+- With axios, an interceptor can change plain objects and arrays of `data` and `params` in place. For any other value, such as a `FormData`, a `Map` or an instance of a class, it has to assign a new one: a change in the same object would be applied again on the repeated request.
 - With Apollo, call `client.query` and `client.mutate` from TanStack Query, not the hooks of Apollo. Any error of the response rejects, even with partial data; keep the `errorPolicy` that Apollo has by default.
 - The adapters do not add `x-correlation-id` or `idempotency-key`.
 
