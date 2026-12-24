@@ -42,6 +42,8 @@ Each module is a subpath, so an application installs only the libraries of the m
 | `/errors` | Error boundary that writes to the `ILogger` port | `0.1.0` |
 | `/forms` | Shows the field errors of the server in react-hook-form | `0.1.0` |
 | `/list-state` | Keeps the filters, sorts and page of a list in the URL as a `Criteria` | `0.1.0` |
+| `/axios` | Turns the failures of an axios instance into `ProblemDetailsError` | `0.2.0` |
+| `/apollo` | Turns the failures of Apollo Client into `ProblemDetailsError` | `0.2.0` |
 
 ### `/http`
 
@@ -78,6 +80,60 @@ Every request carries an `x-correlation-id`. The type of the response is trusted
 | `credentials` | Whether cookies are sent and stored, as in `fetch`. `same-origin` by default |
 | `headers` | Returns the headers to add to each request. It can be async |
 | `onUnauthorized` | Runs after a 401. If it returns `true`, the request is repeated once with new `headers`. Sign in and refresh with a client that does not set it, or their own 401 would call it |
+
+### `/axios` and `/apollo`
+
+For an application that uses axios or Apollo instead of `/http`. Their failures become the same `ProblemDetailsError`, so `/query`, `/forms`, `/errors` and `/session` work as with `/http`.
+
+Install `axios` 1.12.2 or later.
+
+```ts
+import { addProblemDetails } from '@jsisques/react-kit/axios';
+import axios from 'axios';
+
+const api = axios.create({ baseURL: 'https://api.example.com' });
+
+api.interceptors.request.use((config) => {
+  const { accessToken } = session.store.getState();
+  if (accessToken) config.headers.set('Authorization', `Bearer ${accessToken}`);
+  return config;
+});
+addProblemDetails(api, { onUnauthorized: session.refresh }); // after the other request and response interceptors
+```
+
+Install `@apollo/client` 4 or later, with `graphql`, and `rxjs` 7.5.5 or later.
+
+```ts
+import { ApolloClient, ApolloLink, HttpLink, InMemoryCache } from '@apollo/client';
+import { SetContextLink } from '@apollo/client/link/context';
+import { createProblemDetailsLink } from '@jsisques/react-kit/apollo';
+
+const authLink = new SetContextLink(({ headers }) => {
+  const { accessToken } = session.store.getState();
+  return { headers: accessToken ? { ...headers, authorization: `Bearer ${accessToken}` } : headers };
+});
+
+const apollo = new ApolloClient({
+  // Before `authLink`, so a repeated operation reads the new token
+  link: ApolloLink.from([
+    createProblemDetailsLink({ onUnauthorized: session.refresh }),
+    authLink,
+    new HttpLink({ uri: 'https://api.example.com/graphql' }),
+  ]),
+  // TanStack Query is the only cache
+  cache: new InMemoryCache(),
+  defaultOptions: { query: { fetchPolicy: 'no-cache' }, mutate: { fetchPolicy: 'no-cache' } },
+});
+
+// The `queryFn` of a query, with its `signal`
+const { data } = await apollo.query({ query: ORDERS, context: { fetchOptions: { signal } } });
+```
+
+- `onUnauthorized` works as in `/http`: when it returns `true`, the request is repeated once. Without it, the 401 rejects.
+- The requests of the session `port` need a client without `onUnauthorized`, as in `/http`.
+- A request without a response, a response that is not problem details and a cancelled request reject as in `/http`. The exception is axios, which gives as text a 200 that is not JSON.
+- With Apollo, call `client.query` and `client.mutate` from TanStack Query, not the hooks of Apollo. Any error of the response rejects, even with partial data; keep the `errorPolicy` that Apollo has by default.
+- The adapters do not add `x-correlation-id` or `idempotency-key`.
 
 ### `/composition`
 
@@ -347,7 +403,7 @@ function OrdersPage() {
 
 ## React Native
 
-Every module works in React Native 0.87 or later, with these differences:
+The modules work in React Native 0.87 or later, with these differences:
 
 | Module | In React Native |
 |---|---|
@@ -355,6 +411,7 @@ Every module works in React Native 0.87 or later, with these differences:
 | `/session` | The port keeps the refresh token, as below. There are no tabs |
 | `/list-state` | `useMemoryListUrl` takes the place of the router |
 | `/forms` | Fields use the `Controller` of react-hook-form instead of `register` |
+| `/axios`, `/apollo` | Not tested there |
 | `/errors` | `createRootErrorHandlers` is only for the browser, because React Native creates the root itself |
 
 The tests use the web APIs of React Native 0.89, but not Hermes, a device or the `fetch` that Expo installs.
