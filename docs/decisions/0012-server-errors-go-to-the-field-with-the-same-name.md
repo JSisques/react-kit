@@ -1,3 +1,12 @@
+---
+title: "ADR-0012: Server errors go to the field with the same name"
+owner: JSisques
+sources:
+  - src/forms/set-server-errors.ts
+verified: 69ef31c
+status: current
+---
+
 # ADR-0012: Server errors go to the field with the same name
 
 - **Status:** Accepted

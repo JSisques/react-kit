@@ -1,3 +1,13 @@
+---
+title: "ADR-0014: The server decides when the session ends"
+owner: JSisques
+sources:
+  - src/session/create-session.ts
+  - src/http/create-http-client.ts
+verified: 69ef31c
+status: current
+---
+
 # ADR-0014: The server decides when the session ends
 
 - **Status:** Accepted

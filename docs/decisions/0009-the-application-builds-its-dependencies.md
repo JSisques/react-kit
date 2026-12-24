@@ -1,3 +1,12 @@
+---
+title: "ADR-0009: The application builds its dependencies"
+owner: JSisques
+sources:
+  - src/composition/create-composition.tsx
+verified: 69ef31c
+status: current
+---
+
 # ADR-0009: The application builds its dependencies
 
 - **Status:** Accepted
