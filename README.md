@@ -98,7 +98,7 @@ api.interceptors.request.use((config) => {
   if (accessToken) config.headers.set('Authorization', `Bearer ${accessToken}`);
   return config;
 });
-addProblemDetails(api, { onUnauthorized: session.refresh }); // after the other response interceptors
+addProblemDetails(api, { onUnauthorized: session.refresh }); // after the other request and response interceptors
 ```
 
 Install `@apollo/client` 4 or later, with `graphql`, and `rxjs` 7.5.5 or later.

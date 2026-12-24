@@ -15,7 +15,8 @@ export interface IProblemDetailsLinkOptions {
 
 /**
  * Creates the link that makes every operation fail with a `ProblemDetailsError`. Any error in the response
- * fails, even with partial data. It goes before the link that adds the access token, so a repeated operation
+ * fails, even with partial data. A `TypeError` without a response is a network error, and the other errors of
+ * the links after it pass unchanged. It goes before the link that adds the access token, so a repeated operation
  * reads the new one.
  */
 export function createProblemDetailsLink(options: IProblemDetailsLinkOptions = {}): ApolloLink {
@@ -52,5 +53,7 @@ function toProblem(error: unknown, operation: ApolloLink.Operation): unknown {
     return toProblemDetailsErrorFromGraphQL(parseJson(error.bodyText), error.statusCode);
   }
   const { fetchOptions } = operation.getContext() as { fetchOptions?: RequestInit };
-  return fetchOptions?.signal?.aborted ? fetchOptions.signal.reason : toNetworkError(error);
+  if (fetchOptions?.signal?.aborted) return fetchOptions.signal.reason;
+  // `fetch` rejects with a `TypeError` when there is no response. Any other error comes from a link.
+  return error instanceof TypeError ? toNetworkError(error) : error;
 }

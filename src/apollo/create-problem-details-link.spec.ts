@@ -101,6 +101,20 @@ describe('errors', () => {
     expect(await failureOf(createClient().query({ query, variables }))).toMatchObject({ status: 0, code: NETWORK_ERROR_CODE, cause });
   });
 
+  it('should not change the error of a later link', async () => {
+    const failure = new Error('No tenant');
+    const failing = new SetContextLink(() => {
+      throw failure;
+    });
+    const client = new ApolloClient({
+      link: ApolloLink.from([createProblemDetailsLink(), failing, new HttpLink({ uri: 'https://api.example.com/graphql' })]),
+      cache: new InMemoryCache(),
+    });
+
+    await expect(client.query({ query, variables, fetchPolicy: 'no-cache' })).rejects.toBe(failure);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('should reject with the reason of the signal when the request is cancelled', async () => {
     fetchMock.mockImplementation(
       (_url, init) =>

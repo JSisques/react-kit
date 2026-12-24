@@ -23,6 +23,8 @@ Apollo Client 4 gives the error of a link to the caller unchanged. Version 3 wra
 ## Consequences
 
 - The rule that repeats a 401 is in three places: `/http`, `/axios` and `/apollo`. A change in one has to reach the others.
-- In axios, a repeated request goes through the response interceptors again. Those of the application have to be added before the adapter, or they run twice.
+- In axios, a repeated request starts again from the original one: the request interceptors run on it once, and the response interceptors run again. Those of the application, of both kinds, are added before the adapter.
+- The axios adapter repeats only requests of its own instance, not the one of another instance that fails inside an interceptor.
+- In Apollo, only a `TypeError` without a response, which is how `fetch` fails, is a network error. Other errors of a link reach the caller unchanged.
 - An axios network error has as its `cause` an error with only the message and the code. The original one holds the headers and the body of the request, such as the access token or a password, and it would reach the logs.
 - The kit does not stop an application from using the cache of Apollo next to the one of TanStack Query.

@@ -78,7 +78,7 @@ describe('errors', () => {
       (input, init) =>
         new Promise((_resolve, reject) => {
           const signal = init?.signal ?? (input as Request).signal;
-          signal.addEventListener('abort', () => reject(new TypeError('aborted')));
+          signal.addEventListener('abort', () => reject(signal.reason));
         }),
     );
     const controller = new AbortController();
@@ -88,6 +88,16 @@ describe('errors', () => {
     controller.abort();
 
     await rejection;
+  });
+
+  it.each(['blob', 'arraybuffer', 'text'] as const)('should read the problem details of a request that asks for %s', async (responseType) => {
+    const problem = { code: 'INVALID', status: 422, errors: [{ detail: 'Required', pointer: '#/sku' }] };
+    fetchMock.mockResolvedValue(json(problem, 422));
+
+    const error = await failureOf(createApi().get('/report', { responseType }));
+
+    expect(error).toMatchObject({ status: 422, code: 'INVALID' });
+    expect(error.fieldErrors.sku).toEqual(['Required']);
   });
 
   it('should not change an error that does not come from axios', async () => {
@@ -126,6 +136,49 @@ describe('onUnauthorized', () => {
     expect(await sent(1).text()).toBe('{"sku":"A"}');
   });
 
+  it('should repeat the request as it was before the request interceptors', async () => {
+    let token = 'old';
+    fetchMock.mockResolvedValueOnce(unauthorized()).mockResolvedValueOnce(json({ id: '1' }));
+    const api = axios.create({ baseURL: 'https://api.example.com', adapter: 'fetch' });
+    api.interceptors.request.use((config) => {
+      config.data = { ...config.data, tenant: 'a' };
+      config.url = `/v1${config.url}`;
+      config.headers.set('Authorization', `Bearer ${token}`);
+      return config;
+    });
+    addProblemDetails(api, {
+      onUnauthorized: () => {
+        token = 'new';
+        return true;
+      },
+    });
+
+    await api.post('/orders', { sku: 'A' });
+
+    expect([sent(0).url, sent(1).url]).toEqual(Array(2).fill('https://api.example.com/v1/orders'));
+    expect([await sent(0).text(), await sent(1).text()]).toEqual(Array(2).fill('{"sku":"A","tenant":"a"}'));
+    expect(sent(1).headers.get('authorization')).toBe('Bearer new');
+  });
+
+  it('should not repeat the request of another instance that fails inside a request interceptor', async () => {
+    fetchMock.mockImplementation(async () => unauthorized());
+    // Only once, so a repetition of the wrong request cannot go on forever.
+    const onUnauthorized = vi.fn<() => boolean>().mockReturnValueOnce(true);
+    const other = axios.create({ baseURL: 'https://auth.example.com', adapter: 'fetch' });
+    const api = axios.create({ baseURL: 'https://api.example.com', adapter: 'fetch' });
+    api.interceptors.request.use(async (config) => {
+      await other.get('/tenant');
+      return config;
+    });
+    addProblemDetails(api, { onUnauthorized });
+
+    const error = await failureOf(api.get('/orders'));
+
+    expect(error.status).toBe(401);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('should reject with the 401 when the repeated request also fails with it', async () => {
     fetchMock.mockImplementation(async () => unauthorized());
     const onUnauthorized = vi.fn(() => true);
@@ -160,5 +213,69 @@ describe('onUnauthorized', () => {
     const failure = new Error('No connection');
 
     await expect(createApi({ onUnauthorized: () => Promise.reject(failure) }).get('/orders')).rejects.toBe(failure);
+  });
+});
+
+// The default adapter of a browser. The XHR of happy-dom does not use the global `fetch`.
+describe('XHR adapter', () => {
+  type Answer = (request: Request) => Promise<Response>;
+  const { happyDOM } = window as unknown as { happyDOM: { settings: { fetch: { interceptor: unknown } } } };
+  const answer = vi.fn<Answer>();
+
+  function createXhrApi(options?: IAxiosProblemDetailsOptions): AxiosInstance {
+    const api = axios.create({ baseURL: window.location.origin, adapter: 'xhr' });
+    addProblemDetails(api, options);
+    return api;
+  }
+
+  beforeEach(() => {
+    answer.mockReset();
+    happyDOM.settings.fetch.interceptor = { beforeAsyncRequest: ({ request }: { request: Request }) => answer(request) };
+  });
+
+  afterEach(() => {
+    happyDOM.settings.fetch.interceptor = null;
+  });
+
+  it.each(['json', 'blob'] as const)('should reject with the problem details of a request that asks for %s', async (responseType) => {
+    answer.mockImplementation(async () => unauthorized());
+
+    const error = await failureOf(createXhrApi().get('/orders', { responseType }));
+
+    expect(error).toMatchObject({ status: 401, code: 'TOKEN_EXPIRED', detail: 'Expired' });
+  });
+
+  it('should reject with a network error when no response arrives, without the request', async () => {
+    answer.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    const error = await failureOf(createXhrApi().get('/orders'));
+
+    expect(error).toMatchObject({ status: 0, code: NETWORK_ERROR_CODE });
+    expect(error.cause).toBeInstanceOf(Error);
+    expect(error.cause).not.toHaveProperty('config');
+  });
+
+  it('should reject with the reason of the signal when the request is cancelled', async () => {
+    answer.mockImplementation(() => new Promise<Response>(() => {}));
+    const controller = new AbortController();
+    const rejection = expect(createXhrApi().get('/orders', { signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' });
+    await vi.waitFor(() => expect(answer).toHaveBeenCalled());
+
+    controller.abort();
+
+    await rejection;
+  });
+
+  it('should repeat the request after a 401, with the same body', async () => {
+    const bodies: string[] = [];
+    answer.mockImplementation(async (request) => {
+      bodies.push(await request.text());
+      return bodies.length === 1 ? unauthorized() : json({ id: '1' });
+    });
+
+    const { data } = await createXhrApi({ onUnauthorized: () => true }).post('/orders', { sku: 'A' });
+
+    expect(data).toEqual({ id: '1' });
+    expect(bodies).toEqual(['{"sku":"A"}', '{"sku":"A"}']);
   });
 });
