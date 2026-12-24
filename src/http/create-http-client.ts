@@ -15,6 +15,11 @@ export interface IHttpClientOptions {
   /** Headers to add to each request, such as the access token. Called again when a request is repeated. */
   readonly headers?: () => Readonly<Record<string, string>> | Promise<Readonly<Record<string, string>>>;
   /**
+   * Whether the browser sends and stores cookies, as in `fetch`: `same-origin` by default. A client that needs
+   * them on another origin sets `include`, and the server has to allow it with CORS.
+   */
+  readonly credentials?: RequestCredentials;
+  /**
    * Called when a request fails with 401. When it returns `true`, for example after refreshing the access
    * token, the request is repeated once. An error thrown here reaches the caller instead of the 401.
    */
@@ -82,6 +87,7 @@ export function createHttpClient(clientOptions: IHttpClientOptions): IHttpClient
           method: request.method,
           headers,
           body,
+          credentials: clientOptions.credentials ?? 'same-origin',
           signal: signal ?? null,
         });
         text = await response.text();

@@ -143,6 +143,15 @@ describe('headers', () => {
     expect(sent(1).headers.get('idempotency-key')).toBe('key-2');
   });
 
+  it('should send the cookies that the credentials option allows', async () => {
+    fetchMock.mockImplementation(async () => json({}));
+
+    await createHttpClient({ baseUrl, credentials: 'include' }).post('/auth/refresh');
+    await createHttpClient({ baseUrl }).get('/orders');
+
+    expect(fetchMock.mock.calls.map(([, init]) => init?.credentials)).toEqual(['include', 'same-origin']);
+  });
+
   it('should add the headers of the application, read again for each request', async () => {
     fetchMock.mockImplementation(async () => json({}));
     let token = 'a';
