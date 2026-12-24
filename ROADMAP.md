@@ -16,8 +16,8 @@ Decided by [ADR-0005](docs/decisions/0005-release-0-1-0-ships-seven-modules.md).
 | 4 | `/errors`: error boundary with `ILogger` | [#5](https://github.com/JSisques/react-kit/issues/5) |
 | 5 | `/forms`: field errors of the server | [#6](https://github.com/JSisques/react-kit/issues/6) |
 | 6 | `/list-state`: `Criteria` in the URL | [#7](https://github.com/JSisques/react-kit/issues/7) |
-| 7 | A React application in scaffold, which tries the first modules before the rest are built | [scaffold#26](https://github.com/JSisques/scaffold/issues/26) |
-| 8 | `/session`: zustand store, token refresh and sign out | [#4](https://github.com/JSisques/react-kit/issues/4) |
+| 7 | `/session`: zustand store, token refresh and sign out | [#4](https://github.com/JSisques/react-kit/issues/4) |
+| 8 | A React application in scaffold, which tries the modules before the release | [scaffold#26](https://github.com/JSisques/scaffold/issues/26) |
 
 ## Out of scope for now
 

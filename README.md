@@ -5,7 +5,7 @@
 
 React hooks and providers for the parts every application repeats: HTTP errors, queries, session, forms, lists. It complements [`@jsisques/ddd-kit`](https://github.com/JSisques/ddd-kit): ddd-kit defines the contracts without a framework, and this kit connects them to React.
 
-> **Status:** not on npm yet. Only `/http`, `/composition`, `/query`, `/errors`, `/forms` and `/list-state` are implemented; the [roadmap](ROADMAP.md) lists what comes next.
+> **Status:** not on npm yet. Every module is implemented; the [roadmap](ROADMAP.md) lists what comes next.
 
 ## Which kit does a piece belong to?
 
@@ -75,6 +75,7 @@ Every request carries an `x-correlation-id`. The type of the response is trusted
 |---|---|
 | `baseUrl` | Goes before every path, without a trailing slash |
 | `graphqlPath` | Path of the GraphQL endpoint, `/graphql` by default |
+| `credentials` | Whether cookies are sent and stored, as in `fetch`. `same-origin` by default |
 | `headers` | Returns the headers to add to each request. It can be async |
 | `onUnauthorized` | Runs after a 401. If it returns `true`, the request is repeated once with new `headers`. Sign in and refresh with a client that does not set it, or their own 401 would call it |
 
@@ -144,6 +145,74 @@ function usePlaceOrder() {
 | `usePaginatedQuery` | Returns the page with `totalPages`, `hasPrevious` and `hasNext`, and keeps the previous page while the next one loads. It does not keep it when the scope changes |
 
 Importing `/query` types the error of every query and mutation as `ProblemDetailsError`.
+
+### `/session`
+
+Install `zustand` 5 or later, and `@tanstack/react-query`.
+
+```tsx
+import { createHttpClient } from '@jsisques/react-kit/http';
+import { createSession, type ISessionTokens } from '@jsisques/react-kit/session';
+import { useStore } from 'zustand';
+
+// Its own client: without `onUnauthorized`, and with cookies because the API is on another origin
+const auth = createHttpClient({ baseUrl: 'https://api.example.com', credentials: 'include' });
+
+const timeLimit = () => AbortSignal.timeout(10_000);
+
+export const session = createSession({
+  queryClient,
+  port: {
+    signIn: (credentials: Credentials) => auth.post<ISessionTokens>('/auth/sign-in', { body: credentials, signal: timeLimit() }),
+    refresh: () => auth.post<ISessionTokens>('/auth/refresh', { signal: timeLimit() }),
+    signOut: () => auth.post<void>('/auth/sign-out', { signal: timeLimit() }),
+  },
+});
+
+export const api = createHttpClient({
+  baseUrl: 'https://api.example.com',
+  headers: (): Record<string, string> => {
+    const { accessToken } = session.store.getState();
+    return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+  },
+  onUnauthorized: session.refresh,
+});
+
+// Where the application starts, outside any component
+session.refresh().catch(showConnectionError); // call it again to retry
+
+function App() {
+  const status = useStore(session.store, (state) => state.status);
+  if (status === 'restoring') return <Splash />;
+  return status === 'signed-in' ? <Home /> : <SignIn />;
+}
+```
+
+| Piece | What it does |
+|---|---|
+| `store` | The zustand store, read only. Its state has the `status` (`restoring`, `signed-in` or `signed-out`) and the `accessToken`, which is `null` unless signed in |
+| `refresh` | Restores the session at the start and renews the access token after a 401. Several calls at the same time send one request |
+| `signIn` | Opens a session. It rejects with the error of the port. A session that was open in this tab closes before the request |
+| `signOut` | Closes the session and then tells the server. If the server fails, it rejects: the session is closed here, but loading the page could restore it |
+
+| What happens | What the session does |
+|---|---|
+| The server rejects the refresh with a 4xx | Closes in every tab |
+| The refresh gets no response or a 5xx | Stays as it was, and `refresh` rejects with that error |
+| A tab signs out | Closes in every tab |
+| A tab signs in | Ends the previous session in every tab. The others have to load the page again |
+
+Closing the session empties the TanStack Query cache. The access token is only in memory, and the kit never sees the refresh token.
+
+- The session requests of all the tabs wait for each other, so one that hangs stops the rest. That is why the port sets a time limit.
+- Signing in empties it too, with the public data that was loaded without a session.
+- A mutation that is still running when the next user signs in can write in the cache again, if its `onSuccess` or `onError` calls `setQueryData`.
+
+The backend has to:
+
+- Return `{ accessToken }` on sign in and refresh, and set the refresh token in a cookie with `HttpOnly`, `Secure`, `SameSite=Strict` and a `Path` that covers only the session endpoints, such as `/auth`.
+- Accept only `POST` on those endpoints, and reject any `Origin` that is not one of the application. This protects them against CSRF.
+- If the API is on another origin of the same site, such as `api.example.com` for `app.example.com`, answer CORS with that exact origin and `Access-Control-Allow-Credentials: true`. An API on another site is not supported.
 
 ### `/errors`
 
