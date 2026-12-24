@@ -35,8 +35,11 @@ A backend that rotates the refresh token takes a repeated one as stolen. Two tab
 - While the server does not answer at the start, the state stays in `restoring`. The application shows the error and calls `refresh` again.
 - Each tab refreshes its own access token. It never travels between tabs.
 - Signing in closes the session of the other tabs, even for the same user. They have to load the page again.
+- A failed sign in over an open session leaves the tab signed out, because the screens of the previous user are removed before the request.
 - If the server fails on sign out, its cookie may still work, and loading the page would restore the session. `signOut` rejects so the application can warn or repeat it.
 - A 401 that arrives after the refresh has finished causes another refresh.
+- A request that gets its 401 after another user has signed in is repeated with the session of that user. `/http` does not tell `onUnauthorized` which token the request used.
+- One session request that hangs stops those of every tab. The port sets the time limit.
 - A 408 or a 429 of the refresh endpoint also closes the session.
 - Without Web Locks, in a page without HTTPS, the tabs do not wait for each other.
 - Two applications on the same origin share the lock and the notices.

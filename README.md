@@ -190,7 +190,7 @@ function App() {
 |---|---|
 | `store` | The zustand store, read only. Its state has the `status` (`restoring`, `signed-in` or `signed-out`) and the `accessToken`, which is `null` unless signed in |
 | `refresh` | Restores the session at the start and renews the access token after a 401. Several calls at the same time send one request |
-| `signIn` | Opens a session. It rejects with the error of the port, and then nothing changes |
+| `signIn` | Opens a session. It rejects with the error of the port. A session that was open in this tab closes before the request |
 | `signOut` | Closes the session and then tells the server. If the server fails, it rejects: the session is closed here, but loading the page could restore it |
 
 | What happens | What the session does |
@@ -201,6 +201,9 @@ function App() {
 | A tab signs in | Ends the previous session in every tab. The others have to load the page again |
 
 Closing the session empties the TanStack Query cache. The access token is only in memory, and the kit never sees the refresh token.
+
+- The session requests of all the tabs wait for each other, so one that hangs stops the rest. Set a limit in the port, such as `signal: AbortSignal.timeout(10_000)`.
+- A mutation that is still running when the session closes can write in the cache again if its `onSuccess` calls `setQueryData`.
 
 The backend has to:
 

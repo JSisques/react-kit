@@ -1,6 +1,6 @@
 import { ProblemDetailsError } from '@jsisques/ddd-kit/presentation';
-import { QueryClient, QueryObserver } from '@tanstack/react-query';
-import { act, renderHook } from '@testing-library/react';
+import { QueryClient, QueryClientProvider, QueryObserver, useQuery } from '@tanstack/react-query';
+import { act, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStore } from 'zustand';
 import { createHttpClient } from '../http/index.js';
@@ -19,7 +19,7 @@ const restoring = { status: 'restoring', accessToken: null };
 function fakeLocks() {
   const tails = new Map<string, Promise<unknown>>();
   return {
-    request: <T>(name: string, callback: () => Promise<T>): Promise<T> => {
+    request: <T,>(name: string, callback: () => Promise<T>): Promise<T> => {
       const result = (tails.get(name) ?? Promise.resolve()).then(callback);
       tails.set(
         name,
@@ -212,9 +212,66 @@ describe('signIn', () => {
     await vi.waitFor(() => expect(other.state()).toEqual(signedOut));
     expect(tab.state()).toEqual(signedIn('signed-in'));
   });
+
+  it('should not leave the data of the previous user on the screen', async () => {
+    const { port, queryClient, session, state } = openTab();
+    await session.refresh();
+    function Home() {
+      const { data } = useQuery({ queryKey: ['me'], queryFn: async () => `data of ${state().accessToken}` });
+      return <p>{data}</p>;
+    }
+    function App() {
+      return useStore(session.store, ({ status }) => status) === 'signed-in' ? <Home /> : null;
+    }
+    render(
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('data of refreshed');
+    const answer = deferred<{ accessToken: string }>();
+    port.signIn.mockReturnValue(answer.promise);
+
+    let signingIn: Promise<void> | undefined;
+    await act(async () => {
+      signingIn = session.signIn({ email: 'b@example.com' });
+      await vi.waitFor(() => expect(port.signIn).toHaveBeenCalled());
+    });
+    await act(async () => {
+      answer.resolve({ accessToken: 'bob' });
+      await signingIn;
+    });
+
+    await screen.findByText('data of bob');
+  });
+
+  it('should not cancel the queries of a page without session', async () => {
+    const { queryClient, session } = openTab();
+    await session.signOut();
+    queryClient.setQueryData(['public'], 'plans');
+
+    await session.signIn({ email: 'a@example.com' });
+
+    expect(queryClient.getQueryData(['public'])).toBe('plans');
+  });
 });
 
 describe('signOut', () => {
+  it.each(['the same tab', 'another tab'])('should win over a sign in that is waiting, from %s', async (where) => {
+    const [tab, other] = [openTab(), openTab()];
+    const answer = deferred<{ accessToken: string }>();
+    tab.port.signIn.mockReturnValue(answer.promise);
+    const signingIn = tab.session.signIn({ email: 'a@example.com' });
+    await vi.waitFor(() => expect(tab.port.signIn).toHaveBeenCalled());
+
+    const signingOut = (where === 'the same tab' ? tab : other).session.signOut();
+    await vi.waitFor(() => expect(tab.state()).toEqual(signedOut));
+    answer.resolve({ accessToken: 'late' });
+    await Promise.all([signingIn, signingOut]);
+
+    await vi.waitFor(() => expect(tab.state()).toEqual(signedOut));
+  });
+
   it('should empty the query cache and drop the queries that are still loading', async () => {
     const { port, queryClient, session, state } = openTab();
     await session.refresh();

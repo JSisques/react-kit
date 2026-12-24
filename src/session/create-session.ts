@@ -32,7 +32,10 @@ export interface ISessionOptions<TCredentials> {
 export interface ISession<TCredentials> {
   /** Read it with `useStore` of zustand in a component, and with `getState` outside. */
   readonly store: Pick<StoreApi<SessionState>, 'getState' | 'getInitialState' | 'subscribe'>;
-  /** Opens a session and ends the previous one, also in the other tabs. */
+  /**
+   * Opens a session and ends the previous one, also in the other tabs. If this tab has a session, it closes
+   * before the request, so it stays closed when the sign in fails.
+   */
   readonly signIn: (credentials: TCredentials) => Promise<void>;
   /**
    * Gets a new access token: call it when the application starts, and pass it to `onUnauthorized` of `/http`.
@@ -60,6 +63,8 @@ export function createSession<TCredentials>({ port, queryClient }: ISessionOptio
   const open = ({ accessToken }: ISessionTokens) => store.setState({ status: 'signed-in', accessToken });
 
   const closeHere = () => {
+    // Without a session there is nothing to close, and emptying the cache would cancel the queries of the sign in page.
+    if (store.getState().status === 'signed-out') return;
     generation += 1;
     refreshing = undefined;
     store.setState(SIGNED_OUT);
@@ -99,6 +104,8 @@ export function createSession<TCredentials>({ port, queryClient }: ISessionOptio
     store,
     signIn: (credentials) =>
       oneTabAtATime(async () => {
+        // Before the request, so React has time to remove the screens of the previous user.
+        if (store.getState().status === 'signed-in') closeHere();
         const tokens = await port.signIn(credentials);
         closeEverywhere();
         open(tokens);
@@ -110,7 +117,14 @@ export function createSession<TCredentials>({ port, queryClient }: ISessionOptio
     },
     signOut: () => {
       closeEverywhere();
-      return oneTabAtATime(() => port.signOut());
+      return oneTabAtATime(async () => {
+        try {
+          await port.signOut();
+        } finally {
+          // A sign in that was already waiting for the server may have opened a session, with the cookie just revoked.
+          closeEverywhere();
+        }
+      });
     },
   };
 }
