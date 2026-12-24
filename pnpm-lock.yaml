@@ -186,8 +186,8 @@ importers:
   .:
     devDependencies:
       '@jsisques/ddd-kit':
-        specifier: ^0.4.0
-        version: 0.4.0
+        specifier: ^0.5.0
+        version: 0.5.0
       '@jsisques/eslint-config':
         specifier: ^0.4.0
         version: 0.4.0(eslint-plugin-jsx-a11y@6.10.2(eslint@10.17.0))(eslint-plugin-react-hooks@7.1.1(eslint@10.17.0))(eslint-plugin-react@7.37.5(eslint@10.17.0))(eslint@10.17.0)(typescript@6.0.3)
@@ -394,8 +394,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@jsisques/ddd-kit@0.4.0':
-    resolution: {integrity: sha512-7Ph1pqaCQgA5P1zGPImhjOAPTW87ca5hrMpsE+hh3i8Vdm4SVYpjJcammsnpTiFwFVKDwbtAf+PYckQW5QOJeQ==}
+  '@jsisques/ddd-kit@0.5.0':
+    resolution: {integrity: sha512-oAUkLaWe0PuLtegRV5wYNy+OyY6hC1QVFFi0OuF53OwLFYepYg9f/XvVnGLv3/QT4BFkBFGpn+A5EgGJnTMemg==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     peerDependencies:
       '@modelcontextprotocol/sdk': ^1.32.3
@@ -2114,7 +2114,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@jsisques/ddd-kit@0.4.0':
+  '@jsisques/ddd-kit@0.5.0':
     dependencies:
       uuid: 14.0.3
 
