@@ -6,7 +6,7 @@ sources:
   - src/http/create-http-client.ts
   - src/axios/add-problem-details.ts
   - src/apollo/create-problem-details-link.ts
-verified: 69ef31c
+verified: f2d838a
 status: current
 ---
 

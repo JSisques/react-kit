@@ -4,26 +4,17 @@ What is pending in the kit. The decisions behind it are in the [ADRs](docs/decis
 
 When a piece is planned, add it to a release with its issue. When its release is on npm, remove it from here.
 
-## Release 0.1.0
-
-Decided by [ADR-0005](docs/decisions/0005-release-0-1-0-ships-seven-modules.md). Built in this order:
-
-| Order | Piece | Issue |
-|---|---|---|
-| 1 | `/http`: REST and GraphQL client with Problem Details | [#1](https://github.com/JSisques/react-kit/issues/1) |
-| 2 | `/composition`: ports and use cases through a typed context | [#2](https://github.com/JSisques/react-kit/issues/2) |
-| 3 | `/query`: keys, retries, typed errors and pagination | [#3](https://github.com/JSisques/react-kit/issues/3) |
-| 4 | `/errors`: error boundary with `ILogger` | [#5](https://github.com/JSisques/react-kit/issues/5) |
-| 5 | `/forms`: field errors of the server | [#6](https://github.com/JSisques/react-kit/issues/6) |
-| 6 | `/list-state`: `Criteria` in the URL | [#7](https://github.com/JSisques/react-kit/issues/7) |
-| 7 | `/session`: zustand store, token refresh and sign out | [#4](https://github.com/JSisques/react-kit/issues/4) |
-| 8 | A React application in scaffold, which tries the modules before the release | [scaffold#26](https://github.com/JSisques/scaffold/issues/26) |
-
 ## Release 0.2.0
 
 | Piece | Issue |
 |---|---|
 | `/axios` and `/apollo`: their failures as `ProblemDetailsError`, and the repetition of a 401 ([ADR-0016](docs/decisions/0016-the-kit-ships-adapters-for-axios-and-apollo.md)) | [#22](https://github.com/JSisques/react-kit/issues/22) |
+
+## In other repositories
+
+| Piece | Issue |
+|---|---|
+| A React application in scaffold, which tries the modules | [scaffold#26](https://github.com/JSisques/scaffold/issues/26) |
 
 ## Out of scope for now
 

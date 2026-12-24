@@ -5,7 +5,7 @@ sources:
   - src/axios/*.ts
   - src/http/network-error.ts
   - src/http/parse-json.ts
-verified: 69ef31c
+verified: f2d838a
 status: current
 ---
 
@@ -111,7 +111,7 @@ sequenceDiagram
 | Limit | Why |
 |---|---|
 | Add the interceptors of the application first | A request interceptor added later runs before the copy is saved, so it runs twice on a repeated request. A response interceptor added later receives the `ProblemDetailsError` |
-| An interceptor must not change a `FormData` or a `URLSearchParams` in place | Only the headers, plain objects and arrays are copied, so the change would be applied twice. Assign a new one instead |
+| In `data` and `params`, an interceptor can change in place only plain objects and arrays | Any other value, such as a `FormData`, a `Map` or an instance of a class, is not copied, so the change would be applied twice. Assign a new one instead |
 | A successful status never fails | A 200 that is not JSON reaches the application as text |
 | GraphQL errors are not read | The body is read as problem details only. An error response of GraphQL becomes `UNKNOWN_ERROR` |
 | No `x-correlation-id` or `idempotency-key` | The adapter adds no headers |

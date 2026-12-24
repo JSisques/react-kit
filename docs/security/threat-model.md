@@ -10,7 +10,7 @@ sources:
   - src/list-state/use-list-state.ts
   - .github/workflows/*.yml
   - renovate.json
-verified: 69ef31c
+verified: f2d838a
 status: current
 ---
 
