@@ -40,6 +40,6 @@ The [list of ADRs](decisions/README.md) says why the kit is built this way. The 
 
 ## Keeping this current
 
-Each document lists the code it describes (`sources`) and the commit where it was last checked (`verified`). When you change that code, update the document in the same pull request.
+Each document, except this index and the list of ADRs, lists the code it describes (`sources`) and the commit where it was last checked (`verified`). When you change that code, update the document in the same pull request.
 
 With the `architecture-docs` skill, `check` reports what is out of date and `update` corrects it.

@@ -38,6 +38,8 @@ flowchart TB
 | `createRootErrorHandlers` | Gives `createRoot` the handlers for what no boundary catches | `src/errors/create-root-error-handlers.ts` |
 | `logError` | Builds the entry of the log. It is internal | `src/errors/log-error.ts` |
 
+In React Native, only `ErrorBoundary` applies: React Native creates the root itself, so `createRootErrorHandlers` is for the browser ([README](../../../README.md#react-native)).
+
 ## Retry
 
 ```mermaid
@@ -54,8 +56,6 @@ sequenceDiagram
     B->>B: onReset(), if it is set
     B->>C: render again
 ```
-
-In React Native, only `ErrorBoundary` applies: React Native creates the root itself, so `createRootErrorHandlers` is for the browser ([README](../../../README.md#react-native)).
 
 If the children fail again, the cycle starts over. A query also needs `onReset` to run again: see the [README](../../../README.md#errors).
 
