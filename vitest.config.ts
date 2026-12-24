@@ -7,7 +7,8 @@ export default defineConfig({
         test: {
           name: 'browser',
           environment: 'happy-dom',
-          include: ['src/**/*.spec.{ts,tsx}', 'tests/toolchain/**/*.spec.{ts,tsx}'],
+          include: ['src/**/*.spec.{ts,tsx}', 'tests/**/*.spec.{ts,tsx}'],
+          exclude: ['tests/react-native/**'],
         },
       },
       {

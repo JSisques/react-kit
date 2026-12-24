@@ -8,7 +8,8 @@ export interface ISessionTokens {
 
 /**
  * The requests that the application implements. They must reject with a `ProblemDetailsError`, as `/http` does,
- * and use a client without `onUnauthorized`, or their own 401 would wait for itself.
+ * and use a client without `onUnauthorized`, or their own 401 would wait for itself. They need a time limit: each
+ * one waits for the one before.
  */
 export interface ISessionPort<TCredentials> {
   signIn(credentials: TCredentials): Promise<ISessionTokens>;

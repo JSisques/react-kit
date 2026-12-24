@@ -385,6 +385,19 @@ describe('several tabs', () => {
     expect(state()).toEqual(signedOut);
   });
 
+  it('should send the next request after one fails without Web Locks', async () => {
+    vi.stubGlobal('navigator', {});
+    const { port, session, state } = openTab();
+    port.signIn.mockRejectedValueOnce(problem(0));
+
+    const failed = session.signIn({ email: 'a@example.com' });
+    const next = session.signIn({ email: 'b@example.com' });
+
+    await expect(failed).rejects.toMatchObject({ status: 0 });
+    await next;
+    expect(state()).toEqual(signedIn('signed-in'));
+  });
+
   it('should work where BroadcastChannel does not exist', async () => {
     vi.stubGlobal('BroadcastChannel', undefined);
     const { session, state } = openTab();
