@@ -1,6 +1,6 @@
 # ADR-0004: The kit supports React 19 on the client only
 
-- **Status:** Accepted
+- **Status:** Accepted. [ADR-0015](0015-the-kit-supports-react-native.md) replaces the part about React Native
 - **Date:** 2026-12-23
 
 ## Decision

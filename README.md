@@ -25,7 +25,7 @@ A component calls a hook, the hook runs a use case, and the use case uses a port
 |---|---|
 | Data of the server | TanStack Query, never copied to a store |
 | Shared client state: session, preferences, interface | zustand |
-| Filters, sorts and page of a list | The URL |
+| Filters, sorts and page of a list | The URL, or the screen in React Native |
 | Forms | react-hook-form |
 | Ports and use cases | A React context |
 
@@ -392,6 +392,7 @@ function OrdersPage() {
 | `setFilter`, `removeFilter` | Change the filter with the same field and operator. The rest stay |
 | `setFilters`, `setSorts` | Replace all of them in one change. `setFilters([])` clears the filters |
 | `setPage`, `setPageSize` | Change the pagination |
+| `useMemoryListUrl` | Takes the place of the URL where there is none, as in [React Native](#react-native) |
 | `useTextFilter` | Gives the text of an input, and writes the filter 300 ms after the user stops typing. An empty text removes it. Its options are `operator` (`contains`), `delay` and `replace` |
 
 - Every change except `setPage` goes back to page 1, and the other parameters of the URL are kept.
@@ -400,9 +401,78 @@ function OrdersPage() {
 - `useTextFilter` is for string fields. A button that clears the filters also calls `setCustomer('')`, to drop a text that is not in the URL yet.
 - A URL holds the state of one list.
 
+## React Native
+
+The modules work in React Native 0.87 or later, with these differences:
+
+| Module | In React Native |
+|---|---|
+| `/http` | Needs `crypto.getRandomValues`, which React Native does not have. Install `react-native-get-random-values` and import it first in the entry file. Cookies are sent unless `credentials` is `omit` |
+| `/session` | The port keeps the refresh token, as below. There are no tabs |
+| `/list-state` | `useMemoryListUrl` takes the place of the router |
+| `/forms` | Fields use the `Controller` of react-hook-form instead of `register` |
+| `/axios`, `/apollo` | Not tested there |
+| `/errors` | `createRootErrorHandlers` is only for the browser, because React Native creates the root itself |
+
+The tests use the web APIs of React Native 0.89, but not Hermes, a device or the `fetch` that Expo installs.
+
+### The refresh token
+
+Without `httpOnly` cookies, the backend returns the refresh token in the body, and the port keeps it in the secure storage of the device. This one uses `expo-secure-store`:
+
+```ts
+import * as SecureStore from 'expo-secure-store';
+
+interface Tokens extends ISessionTokens {
+  refreshToken: string;
+}
+
+const KEY = 'refresh-token';
+const auth = createHttpClient({ baseUrl: 'https://api.example.com', credentials: 'omit' });
+const timeLimit = () => AbortSignal.timeout(10_000);
+
+async function save({ accessToken, refreshToken }: Tokens): Promise<ISessionTokens> {
+  await SecureStore.setItemAsync(KEY, refreshToken);
+  return { accessToken };
+}
+
+export const session = createSession({
+  queryClient,
+  port: {
+    signIn: async (credentials: Credentials) => save(await auth.post<Tokens>('/auth/sign-in', { body: credentials, signal: timeLimit() })),
+    refresh: async () => {
+      const refreshToken = await SecureStore.getItemAsync(KEY);
+      return save(await auth.post<Tokens>('/auth/refresh', { body: { refreshToken }, signal: timeLimit() }));
+    },
+    signOut: async () => {
+      const refreshToken = await SecureStore.getItemAsync(KEY);
+      await SecureStore.deleteItemAsync(KEY);
+      await auth.post<void>('/auth/sign-out', { body: { refreshToken }, signal: timeLimit() });
+    },
+  },
+});
+```
+
+- Without a stored token, `refreshToken` is `null`. The backend has to answer a 4xx, which signs the user out.
+- `signOut` deletes the token before the request, so the session does not come back when the server fails.
+- Never keep the token in `AsyncStorage`, which is not encrypted.
+
+### The state of a list
+
+```tsx
+import { useListState, useMemoryListUrl } from '@jsisques/react-kit/list-state';
+
+function OrdersScreen() {
+  const list = useListState(useMemoryListUrl(), orderListOptions);
+  // The rest is the same as in the browser, with the components of React Native
+}
+```
+
+The state is lost when the screen unmounts, and the back button does not undo a filter.
+
 ## Requirements
 
-- React 19, on the client
+- React 19, on the client: the browser or React Native 0.87 or later
 - An ESM project
 
 ## Documentation

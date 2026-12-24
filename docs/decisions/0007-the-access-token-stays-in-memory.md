@@ -1,6 +1,6 @@
 # ADR-0007: The access token stays in memory
 
-- **Status:** Accepted
+- **Status:** Accepted. [ADR-0015](0015-the-kit-supports-react-native.md) says where the refresh token goes in React Native
 - **Date:** 2026-12-23
 
 ## Decision

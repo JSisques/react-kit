@@ -1,4 +1,4 @@
-# ADR-0015: The kit ships adapters for axios and Apollo
+# ADR-0016: The kit ships adapters for axios and Apollo
 
 - **Status:** Accepted
 - **Date:** 2026-12-24
