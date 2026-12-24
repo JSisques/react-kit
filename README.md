@@ -263,6 +263,7 @@ function OrdersPage() {
 | Piece | What it does |
 |---|---|
 | `criteria`, `issues` | The `Criteria` of the URL, and why each wrong parameter was left out of it |
+| `requestedCriteria` | The `Criteria` of the last change, ahead of `criteria` while the router navigates |
 | `setFilter`, `removeFilter` | Change the filter with the same field and operator. The rest stay |
 | `setFilters`, `setSorts` | Replace all of them in one change. `setFilters([])` clears the filters |
 | `setPage`, `setPageSize` | Change the pagination |
@@ -270,7 +271,7 @@ function OrdersPage() {
 
 - Every change except `setPage` goes back to page 1, and the other parameters of the URL are kept.
 - Every change adds an entry to the history. Pass `{ replace: true }` as the last argument to replace the current one.
-- To remove a filter use `removeFilter`: an empty list or a `null` value throws, because a query string cannot express them.
+- To remove a filter use `removeFilter`: a filter whose value is an empty list or `null` throws, because a query string cannot express it.
 - `useTextFilter` is for string fields. A button that clears the filters also calls `setCustomer('')`, to drop a text that is not in the URL yet.
 - A URL holds the state of one list.
 

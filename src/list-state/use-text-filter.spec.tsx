@@ -163,6 +163,38 @@ describe('useTextFilter', () => {
     expect(url.current()).toBe('filter[status][eq]=open&filter[name][contains]=ana&page=1&pageSize=20');
   });
 
+  it('should drop a text on its way to the URL when the filters are cleared', () => {
+    const { url, text, list, type } = renderTextFilter('page=1&pageSize=20');
+    url.hold();
+    type('ana');
+    wait(300);
+
+    act(() => list().setFilters([]));
+    expect(text()).toBe('');
+    act(() => url.land());
+
+    expect(text()).toBe('');
+    expect(url.current()).toBe('page=1&pageSize=20');
+  });
+
+  it('should drop a text on its way to the URL when the user goes back, and write it if typed again', () => {
+    const { url, text, list, type } = renderTextFilter('page=1&pageSize=20');
+    act(() => list().setPage(2));
+    url.hold();
+    type('ana');
+    wait(300);
+
+    act(() => url.go(-1));
+    expect(text()).toBe('');
+
+    type('ana');
+    wait(300);
+    act(() => url.land());
+
+    expect(text()).toBe('ana');
+    expect(url.current()).toBe('filter[name][contains]=ana&page=1&pageSize=20');
+  });
+
   it('should not write to the URL after the component is gone', () => {
     const { url, unmount, type } = renderTextFilter();
 

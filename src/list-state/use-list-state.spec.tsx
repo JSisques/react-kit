@@ -142,6 +142,34 @@ describe('useListState', () => {
     expect(url.current()).toBe('page=2&pageSize=20');
   });
 
+  it.each([
+    ['an empty list', { field: 'status', operator: 'in', value: [] }],
+    ['null', { field: 'status', operator: 'eq', value: null }],
+  ] as const)('should throw and keep the URL when the value of a filter is %s', (_, filter) => {
+    const { url, result } = renderList('filter[status][eq]=open&page=3&pageSize=50');
+
+    expect(() => result.current.setFilter(filter)).toThrow(TypeError);
+    expect(url.entries()).toEqual(['filter[status][eq]=open&page=3&pageSize=50']);
+
+    act(() => result.current.setPage(4));
+
+    expect(url.current()).toBe('filter[status][eq]=open&page=4&pageSize=50');
+  });
+
+  it('should give the requested criteria before the router arrives', () => {
+    const { url, result } = renderList('page=1&pageSize=20');
+    url.hold();
+
+    act(() => result.current.setPage(2));
+
+    expect(result.current.criteria.pagination?.page).toBe(1);
+    expect(result.current.requestedCriteria.pagination?.page).toBe(2);
+
+    act(() => url.land());
+
+    expect(result.current.criteria.pagination?.page).toBe(2);
+  });
+
   it('should keep the functions between renders', () => {
     const { result } = renderList();
     const { setFilter, setPage } = result.current;

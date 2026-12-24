@@ -5,7 +5,7 @@ import {
   type IParseCriteriaOptions,
   queryStringToCriteria,
 } from '@jsisques/ddd-kit/presentation';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 export interface IListChangeOptions {
   /** Replaces the current entry of the history instead of adding one. */
@@ -27,6 +27,8 @@ export interface IListOptions extends IParseCriteriaOptions {
 
 export interface IListState {
   readonly criteria: Criteria;
+  /** The criteria of the last change. It is ahead of `criteria` while the router navigates. */
+  readonly requestedCriteria: Criteria;
   /** Why each wrong parameter of the URL was left out of the criteria. */
   readonly issues: readonly ICriteriaIssue[];
   /** Adds a filter, or replaces the one with the same field and operator. Goes back to page 1. */
@@ -55,8 +57,17 @@ export function useListState(url: IListUrl, options: IListOptions): IListState {
     latest.current = { url, options };
   });
 
-  // The query string that the next change starts from. It is ahead of the URL while the router navigates, so
-  // a second change does not undo the first one.
+  // The query string of the last change, which is ahead of the URL while the router navigates. When the URL
+  // changes, it starts from there again.
+  const [request, setRequest] = useState({ from: queryString, queryString });
+  if (request.from !== queryString) setRequest({ from: queryString, queryString });
+  const requestedCriteria = useMemo(
+    () => queryStringToCriteria(request.queryString, options).criteria,
+    [request.queryString, options],
+  );
+
+  // The same query string for the changes, which may run twice before a render: the second one does not undo
+  // the first one.
   const target = useRef(queryString);
   useLayoutEffect(() => {
     target.current = queryString;
@@ -68,6 +79,7 @@ export function useListState(url: IListUrl, options: IListOptions): IListState {
       const { criteria } = queryStringToCriteria(target.current, options);
       const next = update(criteria, criteria.pagination?.pageSize ?? options.defaultPageSize);
       target.current = writeCriteria(target.current, next);
+      setRequest({ from: url.queryString, queryString: target.current });
       url.setQueryString(target.current, { replace });
     };
     const changeFilters = (update: (filters: readonly IFilter[]) => readonly IFilter[], options?: IListChangeOptions) =>
@@ -87,7 +99,7 @@ export function useListState(url: IListUrl, options: IListOptions): IListState {
     } satisfies Partial<IListState>;
   }, []);
 
-  return { criteria, issues, ...changes };
+  return { criteria, requestedCriteria, issues, ...changes };
 }
 
 function without(filters: readonly IFilter[], { field, operator }: Pick<IFilter, 'field' | 'operator'>): readonly IFilter[] {
