@@ -1,3 +1,12 @@
+---
+title: "ADR-0007: The access token stays in memory"
+owner: JSisques
+sources:
+  - src/session/create-session.ts
+verified: 69ef31c
+status: current
+---
+
 # ADR-0007: The access token stays in memory
 
 - **Status:** Accepted. [ADR-0015](0015-the-kit-supports-react-native.md) says where the refresh token goes in React Native

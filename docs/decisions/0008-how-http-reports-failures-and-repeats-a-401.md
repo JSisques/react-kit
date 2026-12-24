@@ -1,3 +1,12 @@
+---
+title: "ADR-0008: How /http reports failures and repeats a 401"
+owner: JSisques
+sources:
+  - src/http/*.ts
+verified: 69ef31c
+status: current
+---
+
 # ADR-0008: How /http reports failures and repeats a 401
 
 - **Status:** Accepted

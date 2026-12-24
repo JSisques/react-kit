@@ -1,3 +1,12 @@
+---
+title: "ADR-0001: The kit connects ddd-kit to React"
+owner: JSisques
+sources:
+  - src/*/index.ts
+verified: 69ef31c
+status: current
+---
+
 # ADR-0001: The kit connects ddd-kit to React
 
 - **Status:** Accepted

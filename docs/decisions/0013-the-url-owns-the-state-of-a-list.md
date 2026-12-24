@@ -1,3 +1,12 @@
+---
+title: "ADR-0013: The URL owns the state of a list"
+owner: JSisques
+sources:
+  - src/list-state/*.ts
+verified: 69ef31c
+status: current
+---
+
 # ADR-0013: The URL owns the state of a list
 
 - **Status:** Accepted. [ADR-0015](0015-the-kit-supports-react-native.md) says what owns it in React Native

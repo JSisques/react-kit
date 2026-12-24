@@ -1,3 +1,12 @@
+---
+title: "ADR-0010: How /query retries, invalidates and types errors"
+owner: JSisques
+sources:
+  - src/query/*.ts
+verified: 69ef31c
+status: current
+---
+
 # ADR-0010: How /query retries, invalidates and types errors
 
 - **Status:** Accepted
