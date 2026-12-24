@@ -23,8 +23,9 @@ What each module rejects or throws, and what the application can do.
 | `UNKNOWN_ERROR` | 2xx | A successful response that is not JSON (`/http`, `/apollo`), or a GraphQL one without `data` or `errors` (`/http`) | No | `/http` and `/apollo` |
 | The one of the server | 4xx | The server rejected the request | No, not even 408 or 429 | The same |
 | The one of the server | 5xx | The server failed | Yes | The same |
+| The one of the server | 2xx | A GraphQL error with a `code` and without its own status, in a successful response | No | `/http` and `/apollo` |
 
-"Yes" means up to three repeats, only for queries and only with the defaults of `createQueryClient`. Mutations are not repeated. `ProblemDetailsError.status` can come from the body, so a GraphQL response with HTTP status 200 can have an error with status 401. A GraphQL error with a `code` and without its own status keeps the status of the response, which can be 200.
+"Yes" means up to three repeats, only for queries and only with the defaults of `createQueryClient`. Mutations are not repeated. `ProblemDetailsError.status` can come from the body, so a GraphQL response with HTTP status 200 can have an error with status 401.
 
 | Client | `cause` of a network error | Other differences |
 |---|---|---|
