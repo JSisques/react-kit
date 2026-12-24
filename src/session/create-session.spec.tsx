@@ -200,6 +200,20 @@ describe('signIn', () => {
     expect(state()).toEqual(signedOut);
   });
 
+  it('should close only this tab when it fails over an open session', async () => {
+    const [tab, other] = [openTab(), openTab()];
+    await tab.session.refresh();
+    await other.session.refresh();
+    tab.queryClient.setQueryData(['orders'], ['private']);
+    tab.port.signIn.mockRejectedValue(problem(401));
+
+    await expect(tab.session.signIn({ email: 'b@example.com' })).rejects.toMatchObject({ status: 401 });
+
+    expect(tab.state()).toEqual(signedOut);
+    expect(tab.queryClient.getQueryData(['orders'])).toBeUndefined();
+    expect(other.state()).toEqual(signedIn('refreshed'));
+  });
+
   it('should end the previous session here and in the other tabs', async () => {
     const [tab, other] = [openTab(), openTab()];
     await tab.session.refresh();

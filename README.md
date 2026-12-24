@@ -5,7 +5,7 @@
 
 React hooks and providers for the parts every application repeats: HTTP errors, queries, session, forms, lists. It complements [`@jsisques/ddd-kit`](https://github.com/JSisques/ddd-kit): ddd-kit defines the contracts without a framework, and this kit connects them to React.
 
-> **Status:** not on npm yet. Every module except `/list-state` is implemented; the [roadmap](ROADMAP.md) lists what comes next.
+> **Status:** not on npm yet. Every module is implemented; the [roadmap](ROADMAP.md) lists what comes next.
 
 ## Which kit does a piece belong to?
 
@@ -158,12 +158,14 @@ import { useStore } from 'zustand';
 // Its own client: without `onUnauthorized`, and with cookies because the API is on another origin
 const auth = createHttpClient({ baseUrl: 'https://api.example.com', credentials: 'include' });
 
+const timeLimit = () => AbortSignal.timeout(10_000);
+
 export const session = createSession({
   queryClient,
   port: {
-    signIn: (credentials: Credentials) => auth.post<ISessionTokens>('/auth/sign-in', { body: credentials }),
-    refresh: () => auth.post<ISessionTokens>('/auth/refresh'),
-    signOut: () => auth.post<void>('/auth/sign-out'),
+    signIn: (credentials: Credentials) => auth.post<ISessionTokens>('/auth/sign-in', { body: credentials, signal: timeLimit() }),
+    refresh: () => auth.post<ISessionTokens>('/auth/refresh', { signal: timeLimit() }),
+    signOut: () => auth.post<void>('/auth/sign-out', { signal: timeLimit() }),
   },
 });
 
@@ -202,7 +204,7 @@ function App() {
 
 Closing the session empties the TanStack Query cache. The access token is only in memory, and the kit never sees the refresh token.
 
-- The session requests of all the tabs wait for each other, so one that hangs stops the rest. Set a limit in the port, such as `signal: AbortSignal.timeout(10_000)`.
+- The session requests of all the tabs wait for each other, so one that hangs stops the rest. That is why the port sets a time limit.
 - Signing in empties it too, with the public data that was loaded without a session.
 - A mutation that is still running when the next user signs in can write in the cache again, if its `onSuccess` or `onError` calls `setQueryData`.
 
@@ -286,6 +288,61 @@ function OrderForm() {
 - The names of the form must match those of the server, such as `items.0.sku`. There is no mapping.
 - The kit shows the text of the server. Translating it stays in the application.
 - `/query` types the error of `useMutation`, but `setServerErrors` accepts any `unknown` error.
+
+### `/list-state`
+
+```tsx
+import { FilterFieldRegistry } from '@jsisques/ddd-kit/domain';
+import { type IListUrl, useListState, useTextFilter } from '@jsisques/react-kit/list-state';
+import { useLocation, useNavigate } from 'react-router';
+
+// Once per application, with its router. This one is React Router
+function useListUrl(): IListUrl {
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  return {
+    queryString: search,
+    setQueryString: (queryString, { replace }) => navigate({ search: queryString }, { replace }),
+  };
+}
+
+// Outside the component
+const orderListOptions = {
+  fields: new FilterFieldRegistry({ customer: ['contains'], status: ['eq'], createdAt: [] }),
+  defaultPageSize: 20,
+};
+
+function OrdersPage() {
+  const list = useListState(useListUrl(), orderListOptions);
+  const [customer, setCustomer] = useTextFilter(list, 'customer');
+  const { data } = useOrderList(list.criteria); // the hook of `/query`
+
+  return (
+    <>
+      <input value={customer} onChange={(event) => setCustomer(event.target.value)} />
+      <button onClick={() => list.setFilter({ field: 'status', operator: 'eq', value: 'open' })}>Open</button>
+      <button onClick={() => list.setSorts([{ field: 'createdAt', direction: 'desc' }])}>Newest first</button>
+      <OrderTable orders={data?.items} />
+      <button disabled={!data?.hasNext} onClick={() => data && list.setPage(data.page + 1)}>Next</button>
+    </>
+  );
+}
+```
+
+| Piece | What it does |
+|---|---|
+| `criteria`, `issues` | The `Criteria` of the URL, and why each wrong parameter was left out of it |
+| `requestedCriteria` | The `Criteria` of the last change, ahead of `criteria` while the router navigates |
+| `setFilter`, `removeFilter` | Change the filter with the same field and operator. The rest stay |
+| `setFilters`, `setSorts` | Replace all of them in one change. `setFilters([])` clears the filters |
+| `setPage`, `setPageSize` | Change the pagination |
+| `useTextFilter` | Gives the text of an input, and writes the filter 300 ms after the user stops typing. An empty text removes it. Its options are `operator` (`contains`), `delay` and `replace` |
+
+- Every change except `setPage` goes back to page 1, and the other parameters of the URL are kept.
+- Every change adds an entry to the history. Pass `{ replace: true }` as the last argument to replace the current one.
+- To remove a filter use `removeFilter`: a filter whose value is an empty list or `null` throws, because a query string cannot express it.
+- `useTextFilter` is for string fields. A button that clears the filters also calls `setCustomer('')`, to drop a text that is not in the URL yet.
+- A URL holds the state of one list.
 
 ## Requirements
 

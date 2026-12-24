@@ -16,4 +16,5 @@ Each file records one decision: what was decided, why, and what it costs.
 | [0010](0010-how-query-retries-and-invalidates.md) | How /query retries, invalidates and types errors | Accepted |
 | [0011](0011-errors-are-logged-inside-and-outside-the-boundary.md) | Errors are logged inside and outside the boundary | Accepted |
 | [0012](0012-server-errors-go-to-the-field-with-the-same-name.md) | Server errors go to the field with the same name | Accepted |
-| [0013](0013-the-server-decides-when-the-session-ends.md) | The server decides when the session ends | Accepted |
+| [0013](0013-the-url-owns-the-state-of-a-list.md) | The URL owns the state of a list | Accepted |
+| [0014](0014-the-server-decides-when-the-session-ends.md) | The server decides when the session ends | Accepted |

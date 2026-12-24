@@ -1,4 +1,4 @@
-# ADR-0013: The server decides when the session ends
+# ADR-0014: The server decides when the session ends
 
 - **Status:** Accepted
 - **Date:** 2026-12-24
@@ -39,6 +39,7 @@ A backend that rotates the refresh token takes a repeated one as stolen. Two tab
 - If the server fails on sign out, its cookie may still work, and loading the page would restore the session. `signOut` rejects so the application can warn or repeat it.
 - A 401 that arrives after the refresh has finished causes another refresh.
 - A request that gets its 401 after another user has signed in is repeated with the session of that user. `/http` does not tell `onUnauthorized` which token the request used.
+- The server learns about a sign out only when the session request before it ends. If the page closes first, the cookie still works.
 - One session request that hangs stops those of every tab. The port sets the time limit.
 - A 408 or a 429 of the refresh endpoint also closes the session.
 - Without Web Locks, in a page without HTTPS, the tabs do not wait for each other.
