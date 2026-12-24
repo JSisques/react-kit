@@ -365,6 +365,35 @@ describe('several tabs', () => {
 
     expect(state()).toEqual(signedIn('refreshed'));
   });
+
+  it('should still send the requests of one session one at a time without Web Locks', async () => {
+    vi.stubGlobal('navigator', {});
+    const { port, session, state } = openTab();
+    const answer = deferred<{ accessToken: string }>();
+    port.refresh.mockReturnValue(answer.promise);
+    const refreshing = session.refresh();
+    await vi.waitFor(() => expect(port.refresh).toHaveBeenCalled());
+
+    const signingOut = session.signOut();
+    await Promise.resolve();
+    expect(port.signOut).not.toHaveBeenCalled();
+
+    answer.reject(problem(0));
+    expect(await refreshing).toBe(false);
+    await signingOut;
+    expect(port.signOut).toHaveBeenCalledTimes(1);
+    expect(state()).toEqual(signedOut);
+  });
+
+  it('should work where BroadcastChannel does not exist', async () => {
+    vi.stubGlobal('BroadcastChannel', undefined);
+    const { session, state } = openTab();
+
+    await session.refresh();
+    await session.signOut();
+
+    expect(state()).toEqual(signedOut);
+  });
 });
 
 it('should not write the token to a storage, the console or the other tabs', async () => {
