@@ -160,6 +160,34 @@ describe('onUnauthorized', () => {
     expect(sent(1).headers.get('authorization')).toBe('Bearer new');
   });
 
+  it('should apply once what a request interceptor changes in place in the body and in the parameters', async () => {
+    fetchMock.mockResolvedValueOnce(unauthorized()).mockResolvedValueOnce(json({ id: '1' }));
+    const api = axios.create({ baseURL: 'https://api.example.com', adapter: 'fetch' });
+    api.interceptors.request.use((config) => {
+      config.data.total *= 100;
+      config.data.items[0].price *= 100;
+      config.params.page -= 1;
+      return config;
+    });
+    addProblemDetails(api, { onUnauthorized: () => true });
+    const order = { total: 5, items: [{ price: 5 }] };
+
+    await api.post('/orders', order, { params: { page: 3 } });
+
+    expect([await sent(0).text(), await sent(1).text()]).toEqual(Array(2).fill('{"total":500,"items":[{"price":500}]}'));
+    expect([sent(0).url, sent(1).url]).toEqual(Array(2).fill('https://api.example.com/orders?page=2'));
+  });
+
+  it('should repeat a body that is not a plain object as it is', async () => {
+    fetchMock.mockResolvedValueOnce(unauthorized()).mockResolvedValueOnce(json({ id: '1' }));
+    const form = new FormData();
+    form.append('sku', 'A');
+
+    await createApi({ onUnauthorized: () => true }).post('/orders', form);
+
+    expect((await sent(1).formData()).get('sku')).toBe('A');
+  });
+
   it('should not repeat the request of another instance that fails inside a request interceptor', async () => {
     fetchMock.mockImplementation(async () => unauthorized());
     // Only once, so a repetition of the wrong request cannot go on forever.

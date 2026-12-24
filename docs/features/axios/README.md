@@ -41,7 +41,7 @@ flowchart TB
 | Component | Responsibility | Code |
 |---|---|---|
 | `addProblemDetails` | Adds the two interceptors to the instance | `src/axios/add-problem-details.ts` |
-| Request interceptor | Saves the request as it was before the other request interceptors, with its own copy of the headers | `addProblemDetails` |
+| Request interceptor | Saves the request as it was before the other request interceptors, with its own copy of the headers, `data` and `params` | `addProblemDetails` |
 | Response interceptor | Turns the failure into an error, and repeats the request once after a 401 | `addProblemDetails` |
 | `toProblem`, `readBody` | Read the error of a response, also when `responseType` is `blob`, `arraybuffer` or `text` | `src/axios/add-problem-details.ts` |
 
@@ -111,7 +111,7 @@ sequenceDiagram
 | Limit | Why |
 |---|---|
 | Add the interceptors of the application first | A request interceptor added later runs before the copy is saved, so it runs twice on a repeated request. A response interceptor added later receives the `ProblemDetailsError` |
-| Only the headers of the request are copied | An interceptor that changes `data` or `params` in place also changes the saved request |
+| An interceptor must not change a `FormData` or a `URLSearchParams` in place | Only the headers, plain objects and arrays are copied, so the change would be applied twice. Assign a new one instead |
 | A successful status never fails | A 200 that is not JSON reaches the application as text |
 | GraphQL errors are not read | The body is read as problem details only. An error response of GraphQL becomes `UNKNOWN_ERROR` |
 | No `x-correlation-id` or `idempotency-key` | The adapter adds no headers |
