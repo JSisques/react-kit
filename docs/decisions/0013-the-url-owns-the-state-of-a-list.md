@@ -1,6 +1,6 @@
 # ADR-0013: The URL owns the state of a list
 
-- **Status:** Accepted
+- **Status:** Accepted. [ADR-0015](0015-the-kit-supports-react-native.md) says what owns it in React Native
 - **Date:** 2026-12-24
 
 ## Decision

@@ -8,13 +8,14 @@ export interface ISessionTokens {
 
 /**
  * The requests that the application implements. They must reject with a `ProblemDetailsError`, as `/http` does,
- * and use a client without `onUnauthorized`, or their own 401 would wait for itself.
+ * and use a client without `onUnauthorized`, or their own 401 would wait for itself. They need a time limit: each
+ * one waits for the one before.
  */
 export interface ISessionPort<TCredentials> {
   signIn(credentials: TCredentials): Promise<ISessionTokens>;
-  /** Asks for a new access token. The browser sends the refresh token in its cookie. */
+  /** Asks for a new access token. The browser sends the refresh token in its cookie. In React Native, the port reads it from the secure storage. */
   refresh(): Promise<ISessionTokens>;
-  /** Makes the server revoke the refresh token and delete its cookie. The access token is already gone. */
+  /** Makes the server revoke the refresh token and delete its cookie. In React Native, the port also deletes it from the secure storage. The access token is already gone. */
   signOut(): Promise<void>;
 }
 
@@ -55,7 +56,9 @@ const SIGNED_OUT: SessionState = { status: 'signed-out', accessToken: null };
 /** Creates the session of the application. Call it once, outside any component. */
 export function createSession<TCredentials>({ port, queryClient }: ISessionOptions<TCredentials>): ISession<TCredentials> {
   const store = createStore<SessionState>(() => ({ status: 'restoring', accessToken: null }));
-  const channel = new BroadcastChannel(NAME);
+  // React Native has no tabs, nor this class.
+  const channel = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(NAME);
+  const oneAtATime = createQueue();
   let refreshing: Promise<boolean> | undefined;
   /** Changes when the session closes, so a refresh that started before does not open it again. */
   let generation = 0;
@@ -73,15 +76,15 @@ export function createSession<TCredentials>({ port, queryClient }: ISessionOptio
 
   const closeEverywhere = () => {
     closeHere();
-    channel.postMessage('closed');
+    channel?.postMessage('closed');
   };
 
-  channel.onmessage = closeHere;
+  if (channel) channel.onmessage = closeHere;
 
   async function runRefresh(): Promise<boolean> {
     const started = generation;
     try {
-      return await oneTabAtATime(async () => {
+      return await oneAtATime(async () => {
         if (generation !== started) return false;
         try {
           const tokens = await port.refresh();
@@ -103,7 +106,7 @@ export function createSession<TCredentials>({ port, queryClient }: ISessionOptio
   return {
     store,
     signIn: (credentials) =>
-      oneTabAtATime(async () => {
+      oneAtATime(async () => {
         // Before the request, so React has time to remove the screens of the previous user.
         if (store.getState().status === 'signed-in') closeHere();
         const tokens = await port.signIn(credentials);
@@ -119,7 +122,7 @@ export function createSession<TCredentials>({ port, queryClient }: ISessionOptio
     },
     signOut: () => {
       closeEverywhere();
-      return oneTabAtATime(async () => {
+      return oneAtATime(async () => {
         try {
           await port.signOut();
         } finally {
@@ -132,13 +135,20 @@ export function createSession<TCredentials>({ port, queryClient }: ISessionOptio
 }
 
 /**
- * Every request that changes the cookie waits for the one before, in any tab. Without it, two tabs could send
- * the same refresh token, and a server that rotates it would take the second one as stolen.
+ * Every request that changes the refresh token waits for the one before, in any tab. Without it, two tabs could
+ * send the same refresh token, and a server that rotates it would take the second one as stolen.
  */
-function oneTabAtATime<T>(request: () => Promise<T>): Promise<T> {
-  // Web Locks do not exist in the DOM of the test runners, nor in a page without HTTPS.
-  const locks = navigator.locks as LockManager | null | undefined;
-  return locks ? locks.request(NAME, request) : request();
+function createQueue() {
+  let last: Promise<unknown> = Promise.resolve();
+  return <T>(request: () => Promise<T>): Promise<T> => {
+    // Web Locks do not exist in React Native, in the DOM of the test runners, nor in a page without HTTPS. There
+    // only the requests of this session wait for each other.
+    const locks = navigator.locks as LockManager | null | undefined;
+    if (locks) return locks.request(NAME, request);
+    const result = last.then(request);
+    last = result.catch(() => undefined);
+    return result;
+  };
 }
 
 /** The server answered that the refresh token is not valid. No response (status 0) or a 5xx says nothing about it. */

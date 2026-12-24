@@ -20,18 +20,20 @@ pnpm check
 |---|---|
 | `typecheck` | Type-checks `src`, `tests` and `vitest.config.ts` |
 | `lint` | Lints with `@jsisques/eslint-config/react`; any warning fails |
-| `test` | Runs every test once, in happy-dom |
+| `test` | Runs every test once: the project `browser` in happy-dom, and `react-native` without a DOM and with the web APIs of React Native |
 | `build` | Compiles `src` without specs to `dist`. It does not empty `dist` first |
 
 `pnpm install` warns that `eslint-plugin-react` and `eslint-plugin-jsx-a11y` do not declare support for ESLint 10. The shared configuration adapts them. On Node.js 20 it also warns that Vitest 5 does not declare support for that version; CI checks that the tests still run there.
 
 If CI fails with `Cannot update packageManagerDependencies`, the lockfile was written with the `pmOnFail=ignore` setting of pnpm, which leaves out the pnpm version. Run `pnpm install --lockfile-only --config.pmOnFail=download` and commit the lockfile.
 
+The tests of React Native are in `tests/react-native`. Its `setup.js` replaces the web APIs of Node.js with those of React Native, and answers for the native side. `pnpm vitest run --project react-native` runs only them.
+
 CI repeats the check on the lowest version of each Node.js line in `engines`. The `check-lowest-peers` job repeats it on the lowest versions in `peerDependencies`. Change the matrix of `ci.yml` when `engines` changes, change that job when a peer range changes, and add every new job to the `needs` of `ci-ok`, the job that the branch protection of `main` requires. CodeQL runs in its own workflow and is required apart.
 
 ## Add a module
 
-1. Create `src/<module>/` with an `index.ts` that exports its public API, and put the tests next to the code (`*.spec.ts` or `*.spec.tsx`).
+1. Create `src/<module>/` with an `index.ts` that exports its public API, and put the tests next to the code (`*.spec.ts` or `*.spec.tsx`). Add one to `tests/react-native` too.
 2. Add the subpath to `exports` in `package.json`.
 3. Add its third-party libraries to `peerDependencies`, marked as optional in `peerDependenciesMeta`, and to `devDependencies` ([ADR-0003](../decisions/0003-one-package-with-a-subpath-per-module.md)).
 4. Update the module table of the [README](../../README.md) and the [roadmap](../../ROADMAP.md).
