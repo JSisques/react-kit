@@ -25,7 +25,7 @@ This is done: `0.1.0` was published to npm on 2026-12-24 by `publish.yml`. To re
 
 1. Every push to `main` runs `release-please.yml`. It opens or updates a release pull request once there is a commit that changes the version: `feat`, `fix`, `perf` or a breaking change.
 2. Merging that pull request creates the tag and the GitHub release.
-3. The release triggers `publish.yml`, which runs `pnpm check` and publishes with OIDC. To repeat it, run the workflow by hand with the tag.
+3. The release triggers `publish.yml`, which runs `pnpm check` and publishes with OIDC. To repeat it, run the workflow by hand with the tag. If the fault is in `publish.yml`, merge the fix into `main` first and run it from `main`: rerunning the failed run uses the old file.
 
 Pull requests are squashed, so their title is the commit that release-please reads. Mark a breaking change in the title with `!`, for example `feat(query)!: ...`. While the version is `0.x` it bumps the minor version.
 
@@ -40,7 +40,11 @@ Renovate opens the updates on Mondays. Except for the lockfile, it waits three d
 | Actions and Node.js of the workflows | A person, because `publish.yml` and `release-please.yml` can publish or write in the repository |
 | Lockfile | Renovate, when the required checks pass. pnpm leaves out versions of less than one day |
 
+With three update pull requests open, Renovate opens no more of those that wait for a person. The ones it merges itself have no such limit.
+
 Pin every action to a commit, with its version in a comment. `publish.yml` also pins the exact version of Node.js, which fixes the version of npm that publishes.
+
+The `check` job of `ci.yml` uses the same version of Node.js as `publish.yml`, so the pull request finds a version that breaks the install, the tests or the build. Only a release runs `npm publish`. Change both together.
 
 ## Verify
 

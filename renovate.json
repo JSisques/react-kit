@@ -10,18 +10,21 @@
     "enabled": true,
     "schedule": ["before 6am on monday"],
     "minimumReleaseAge": null,
-    "automerge": true
+    "automerge": true,
+    "prConcurrentLimit": 0
   },
   "packageRules": [
     {
-      "description": "Merge minor and patch updates on their own. A person merges the major ones",
+      "description": "Merge minor and patch updates on their own, and never hold them for the pull requests that wait for a person",
       "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true
+      "automerge": true,
+      "prConcurrentLimit": 0
     },
     {
       "description": "A person merges every update of the workflows, because they can publish the package",
       "matchManagers": ["github-actions"],
-      "automerge": false
+      "automerge": false,
+      "prConcurrentLimit": 3
     },
     {
       "description": "Keep Renovate out of release-please state: never touch release manifest or changelogs",
