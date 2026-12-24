@@ -19,7 +19,7 @@ Pull requests are squashed, so their title is the commit that release-please rea
 
 ## Dependency updates
 
-Renovate opens the updates on Mondays, three days after each version comes out at the earliest. That gives time to find out that a version is malicious.
+Renovate opens the updates on Mondays. Except for the lockfile, it waits three days after each version comes out, which gives time to find out that a version is malicious.
 
 | Update | Who merges it |
 |---|---|
