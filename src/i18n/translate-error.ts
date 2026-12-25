@@ -9,9 +9,12 @@ type Translate = TFunction<any, any>;
  * The text of the code or, without one, the generic text. `usedKey` says which one it is.
  * The code comes from the server, so it is a whole key: its `.` or `:` have no meaning, and `t` cannot type it.
  */
-function lookUp(t: Translate, code: string): { res: string; usedKey: string } {
+function lookUp(t: Translate, code: string): { res: string; usedKey: string | undefined } {
   const options = { ns: 'errors', keyPrefix: '', keySeparator: false, nsSeparator: false, returnDetails: true };
-  return (t as unknown as (keys: string[], options: object) => { res: string; usedKey: string })([code, UNKNOWN_ERROR_CODE], options);
+  const translate = t as unknown as (keys: string[], options: object) => { res?: string; usedKey?: string };
+  // Before `init`, `t` returns an empty string, without details.
+  const { res = '', usedKey } = translate([code, UNKNOWN_ERROR_CODE], options);
+  return { res, usedKey };
 }
 
 /**

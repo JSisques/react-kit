@@ -73,6 +73,10 @@ describe('translateError', () => {
   });
 });
 
+it('gives an empty text before i18next starts, as `t` does', () => {
+  expect(translateError(createInstance().t, problem('TIMEOUT'))).toBe('');
+});
+
 describe('translateIssues', () => {
   const translate = (...issues: { detail: string; code?: string; pointer?: string }[]) =>
     translateIssues(start('es').t, problem('INVALID_REQUEST', issues)) as ProblemDetailsError;

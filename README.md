@@ -405,6 +405,7 @@ if (!setServerErrors(form, translateIssues(t, error))) showToast(translateError(
 - To add a language, add its `errors`. The kit has no texts for it, so the missing ones are shown in the fallback language.
 - To load each language when it is needed, spread the texts of the kit in the file of that language.
 - The codes of a field come from the server, which needs ddd-kit 0.6 or later, as does the application. Some are those of its validation library, such as `too_small` of Zod: add their texts to `errors`.
+- An error that is already in a form keeps its text when the language changes, until the form is sent again.
 - The kit has no texts for the interface, such as "Save".
 
 ### `/list-state`

@@ -29,7 +29,7 @@ export const en = {
   INVALID_NUMBER: 'The number is not valid.',
   INVALID_PHONE: 'The phone number is not valid.',
   INVALID_PHONE_CODE: 'The country calling code is not valid.',
-  INVALID_SLUG: 'Use only lowercase letters, numbers and hyphens between them.',
+  INVALID_SLUG: 'The value is not valid. It must be short, with only lowercase letters, numbers and hyphens between them.',
   INVALID_STRING: 'The text is not valid.',
   INVALID_TIMEZONE: 'The time zone is not valid.',
   INVALID_URL: 'The web address is not valid.',

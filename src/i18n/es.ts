@@ -31,7 +31,7 @@ export const es: Record<keyof typeof en, string> = {
   INVALID_NUMBER: 'El número no es válido.',
   INVALID_PHONE: 'El número de teléfono no es válido.',
   INVALID_PHONE_CODE: 'El prefijo telefónico del país no es válido.',
-  INVALID_SLUG: 'Usa solo minúsculas, números y guiones entre ellos.',
+  INVALID_SLUG: 'El valor no es válido. Tiene que ser corto y llevar solo minúsculas, números y guiones entre ellos.',
   INVALID_STRING: 'El texto no es válido.',
   INVALID_TIMEZONE: 'La zona horaria no es válida.',
   INVALID_URL: 'La dirección web no es válida.',
