@@ -20,7 +20,7 @@ flowchart LR
         app["Application<br/>Screens, use cases, router"]
         kit["<b>react-kit</b><br/>Hooks, providers and clients"]
         ddd["ddd-kit<br/>Contracts without a framework"]
-        libs["Peer libraries<br/>React, TanStack Query,<br/>zustand, react-hook-form,<br/>axios, Apollo Client, RxJS"]
+        libs["Peer libraries<br/>React, TanStack Query,<br/>zustand, react-hook-form,<br/>axios, Apollo Client, RxJS,<br/>i18next"]
     end
     api["Backend of the application<br/>(external)"]
     npm["npm registry<br/>(external)"]
@@ -41,6 +41,7 @@ flowchart LR
 | React Native | The other place where the kit runs, with [some differences](../../README.md#react-native) | Not a peer dependency of the kit |
 | TanStack Query, zustand, react-hook-form | Data of the server, session store and forms | Optional peer dependencies, only for the modules that use them |
 | axios, Apollo Client, RxJS | Clients of an application that does not use `/http` | Optional peer dependencies, only for `/axios` and `/apollo` |
+| i18next | Translates the texts of the application and of `/i18n` | Optional peer dependency, only for `/i18n` |
 | Backend | Answers REST or GraphQL, and decides when the refresh token ends | `fetch` from `src/http/create-http-client.ts`, or the axios or Apollo client of the application |
 | npm | Distributes the package | See [release and publish](../operations/release-and-publish.md) |
 
@@ -58,6 +59,7 @@ The package is the only deployable, so there is no container diagram. Each modul
 | `/session` | TanStack Query, zustand | [session](../features/session/README.md) |
 | `/errors` | None | [errors](../features/errors/README.md) |
 | `/forms` | react-hook-form | [forms](../features/forms/README.md) |
+| `/i18n` | i18next | [i18n](../features/i18n/README.md) |
 | `/list-state` | None | [list-state](../features/list-state/README.md) |
 | `/axios` | axios | [axios](../features/axios/README.md) |
 | `/apollo` | Apollo Client, RxJS. The [README](../../README.md#axios-and-apollo) also asks for `graphql` | [apollo](../features/apollo/README.md) |
@@ -71,3 +73,4 @@ The root entry point, `src/index.ts`, exports nothing. Exporting a module there 
 - [ADR-0004](../decisions/0004-the-kit-supports-react-19-on-the-client-only.md): why it supports React 19 on the client only
 - [ADR-0015](../decisions/0015-the-kit-supports-react-native.md): React Native
 - [ADR-0016](../decisions/0016-the-kit-ships-adapters-for-axios-and-apollo.md): the adapters for axios and Apollo
+- [ADR-0017](../decisions/0017-i18next-translates-the-errors-by-their-code.md): the translation of the errors

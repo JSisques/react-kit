@@ -44,6 +44,7 @@ Each module is a subpath, so an application installs only the libraries of the m
 | `/list-state` | Keeps the filters, sorts and page of a list in the URL as a `Criteria` | `0.1.0` |
 | `/axios` | Turns the failures of an axios instance into `ProblemDetailsError` | `0.2.0` |
 | `/apollo` | Turns the failures of Apollo Client into `ProblemDetailsError` | `0.2.0` |
+| `/i18n` | Translates the errors by their `code` with i18next, with texts in Spanish and English | `0.2.0` |
 
 ### `/http`
 
@@ -343,8 +344,69 @@ function OrderForm() {
 
 - Several messages for one target are joined with `\n`. Use `white-space: pre-line` to show one per line.
 - The names of the form must match those of the server, such as `items.0.sku`. There is no mapping.
-- The kit shows the text of the server. Translating it stays in the application.
+- The form shows the text of the server. To translate it, use [`/i18n`](#i18n).
 - `/query` types the error of `useMutation`, but `setServerErrors` accepts any `unknown` error.
+
+### `/i18n`
+
+Install `i18next` 27.0.1 or later. The application also installs `react-i18next` to use it in components.
+
+```ts
+import { en, es } from '@jsisques/react-kit/i18n';
+import i18next from 'i18next';
+import { initReactI18next } from 'react-i18next';
+
+const resources = {
+  en: {
+    errors: { ...en, ORDER_ALREADY_SHIPPED: 'The order was already shipped.' },
+    translation: { save: 'Save' },
+  },
+  es: {
+    errors: {
+      ...es,
+      FORBIDDEN: 'Pide acceso a tu responsable.', // replaces the text of the kit
+      ORDER_ALREADY_SHIPPED: 'El pedido ya ha salido.', // a code of the application
+    },
+    translation: { save: 'Guardar' },
+  },
+};
+
+// Types the keys of the kit and of the application
+declare module 'i18next' {
+  interface CustomTypeOptions {
+    resources: (typeof resources)['en'];
+  }
+}
+
+i18next.use(initReactI18next).init({ lng: 'es', fallbackLng: 'en', resources });
+```
+
+```tsx
+import { setServerErrors } from '@jsisques/react-kit/forms';
+import { translateError, translateIssues } from '@jsisques/react-kit/i18n';
+import { useTranslation } from 'react-i18next';
+
+const { t } = useTranslation();
+
+// The error of a query
+<p>{translateError(t, error)}</p>;
+
+// The `onError` of a mutation with a form
+if (!setServerErrors(form, translateIssues(t, error))) showToast(translateError(t, error));
+```
+
+| Piece | What it does |
+|---|---|
+| `en`, `es` | The texts of the kit, by the `code` of the error. They go in the namespace `errors` |
+| `translateError` | Returns the text of the error. With an unknown code, or an error that is not a `ProblemDetailsError`, it is the generic text of `UNKNOWN_ERROR` |
+| `translateIssues` | Returns the error with the text of each problem translated. A problem without a text for its `code` keeps the one of the server. Any other error is returned as it is |
+
+- A text is looked up in the application, then in the kit, and then in the fallback language.
+- To add a language, add its `errors`. The kit has no texts for it, so the missing ones are shown in the fallback language.
+- To load each language when it is needed, spread the texts of the kit in the file of that language.
+- The codes of a field come from the server, which needs ddd-kit 0.6 or later, as does the application. Some are those of its validation library, such as `too_small` of Zod: add their texts to `errors`.
+- An error that is already in a form keeps its text when the language changes, until the form is sent again.
+- The kit has no texts for the interface, such as "Save".
 
 ### `/list-state`
 

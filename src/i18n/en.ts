@@ -1,0 +1,36 @@
+/** The texts in English. Their keys are the codes that have a text. */
+export const en = {
+  // Any request
+  CIRCUIT_OPEN: 'The service is not available right now. Try again in a few minutes.',
+  FORBIDDEN: 'You do not have permission to do this.',
+  IDEMPOTENCY_KEY_REUSED: 'This operation was already sent with other data. Reload the page and try again.',
+  INTERNAL_ERROR: 'Something went wrong on the server. Try again later.',
+  INVALID_REQUEST: 'Some data is not valid. Check it and try again.',
+  MESSAGE_IN_PROGRESS: 'This operation is still in progress. Wait a moment.',
+  NETWORK_ERROR: 'The server could not be reached. Check your connection and try again.',
+  TIMEOUT: 'The server took too long to answer. Try again later.',
+  UNAUTHENTICATED: 'You need to sign in to continue.',
+  UNKNOWN_ERROR: 'The operation could not be completed.',
+  VERSION_CONFLICT: 'Someone changed this data before you. Reload it and try again.',
+
+  // A value that a person writes
+  FIELD_IS_REQUIRED: 'This field is required.',
+  INVALID_COLOR: 'The color is not valid.',
+  INVALID_DATE: 'The date is not valid.',
+  INVALID_DIMENSIONS: 'The dimensions are not valid.',
+  INVALID_EMAIL: 'The email address is not valid.',
+  INVALID_ENUM: 'The option is not valid.',
+  INVALID_FILENAME: 'The file name is not valid.',
+  INVALID_HEX: 'The hexadecimal value is not valid.',
+  INVALID_IP: 'The IP address is not valid.',
+  INVALID_LENGTH_UNIT: 'The unit of length is not valid.',
+  INVALID_LOCALE: 'The language is not valid.',
+  INVALID_MIME_TYPE: 'The file type is not valid.',
+  INVALID_NUMBER: 'The number is not valid.',
+  INVALID_PHONE: 'The phone number is not valid.',
+  INVALID_PHONE_CODE: 'The country calling code is not valid.',
+  INVALID_SLUG: 'The value is not valid. It must be short, with only lowercase letters, numbers and hyphens between them.',
+  INVALID_STRING: 'The text is not valid.',
+  INVALID_TIMEZONE: 'The time zone is not valid.',
+  INVALID_URL: 'The web address is not valid.',
+};

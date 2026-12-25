@@ -42,7 +42,7 @@ A list counts as rendered only when its `useFieldArray` has `rules`. Without the
 ## Depends on / used by
 
 - Uses: `ProblemDetailsError` of ddd-kit, which groups the errors by field, and react-hook-form.
-- Used by: the `onError` of a mutation in the application.
+- Used by: the `onError` of a mutation in the application. To translate the errors, it passes them first through [`translateIssues`](../i18n/README.md).
 
 The function reads `control._fields`, `control._names` and `control._formState`, which react-hook-form does not document. An update of that library can break it, so CI tests the lowest supported version and the one in the lockfile.
 

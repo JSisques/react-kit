@@ -9,7 +9,7 @@ status: current
 
 # ADR-0012: Server errors go to the field with the same name
 
-- **Status:** Accepted
+- **Status:** Accepted. [ADR-0017](0017-i18next-translates-the-errors-by-their-code.md) changes the last consequence
 - **Date:** 2026-12-23
 
 ## Decision
