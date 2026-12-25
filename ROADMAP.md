@@ -25,5 +25,5 @@ Left out on purpose and kept here so they are not lost. Each one has an issue in
 | Piece | Why it is out | What to do meanwhile | Issue |
 |---|---|---|---|
 | Next.js, SSR and Server Components | They add hydration, `'use client'` directives and tests on the server ([ADR-0004](docs/decisions/0004-the-kit-supports-react-19-on-the-client-only.md)) | Use the kit in client components only, without support | [#20](https://github.com/JSisques/react-kit/issues/20) |
-| A wrapper of zustand | It would add nothing to `create()` ([ADR-0002](docs/decisions/0002-hooks-and-use-cases-with-tanstack-query-and-zustand.md)) | Use zustand directly | [#24](https://github.com/JSisques/react-kit/issues/24) |
+| A wrapper of zustand | It would add nothing to `create()` ([ADR-0002](docs/decisions/0002-hooks-and-use-cases-with-tanstack-query-and-zustand.md)) | Use zustand directly | [#24](https://github.com/JSisques/react-kit/issues/24), closed as not planned |
 | Command and query buses | TanStack Query already handles cache, states and cancellation ([ADR-0002](docs/decisions/0002-hooks-and-use-cases-with-tanstack-query-and-zustand.md)) | Call the use case from the hook | [#25](https://github.com/JSisques/react-kit/issues/25) |
