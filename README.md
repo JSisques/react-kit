@@ -14,7 +14,7 @@ React hooks and providers for the parts every application repeats: HTTP errors, 
 | Works without a framework: a contract, a base class, a pure function | `ddd-kit` |
 | Needs a React hook, context or provider | `react-kit` |
 | Connects ddd-kit to the browser or to a library that React applications share (TanStack Query, react-hook-form...) | `react-kit`, in its own subpath |
-| Buttons, tables, styles | The UI package of each project |
+| Buttons, tables, styles | [`ui-kit`](https://github.com/JSisques/ui-kit) |
 | Knows about one product | The application |
 
 ## How an application uses it
