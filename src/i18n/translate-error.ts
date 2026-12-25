@@ -5,10 +5,13 @@ import type { TFunction } from 'i18next';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the only argument that accepts every namespace
 type Translate = TFunction<any, any>;
 
-/** The code comes from the server, so it is a whole key: its `.` or `:` have no meaning, and `t` cannot type it. */
-function lookUp(t: Translate, codes: string[], defaultValue?: string): string {
-  const options = { ns: 'errors', keyPrefix: '', keySeparator: false, nsSeparator: false, defaultValue };
-  return (t as unknown as (keys: string[], options: object) => string)(codes, options);
+/**
+ * The text of the code or, without one, the generic text. `usedKey` says which one it is.
+ * The code comes from the server, so it is a whole key: its `.` or `:` have no meaning, and `t` cannot type it.
+ */
+function lookUp(t: Translate, code: string): { res: string; usedKey: string } {
+  const options = { ns: 'errors', keyPrefix: '', keySeparator: false, nsSeparator: false, returnDetails: true };
+  return (t as unknown as (keys: string[], options: object) => { res: string; usedKey: string })([code, UNKNOWN_ERROR_CODE], options);
 }
 
 /**
@@ -16,13 +19,15 @@ function lookUp(t: Translate, codes: string[], defaultValue?: string): string {
  * that is not a `ProblemDetailsError`, it is the generic text of `UNKNOWN_ERROR`.
  */
 export function translateError(t: Translate, error: unknown): string {
-  return lookUp(t, error instanceof ProblemDetailsError ? [error.code, UNKNOWN_ERROR_CODE] : [UNKNOWN_ERROR_CODE]);
+  return lookUp(t, error instanceof ProblemDetailsError ? error.code : UNKNOWN_ERROR_CODE).res;
 }
 
 // ddd-kit 0.5 does not declare the `code` of an issue.
 function translateIssue(t: Translate, { code, detail }: { code?: string; detail: string }): string {
+  if (!code) return detail;
   // The detail is not the default value of `t`, which would interpolate it.
-  return (code && lookUp(t, [code], '')) || detail;
+  const { res, usedKey } = lookUp(t, code);
+  return usedKey === code ? res : detail;
 }
 
 /**

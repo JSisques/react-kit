@@ -1,5 +1,5 @@
 import { ProblemDetailsError } from '@jsisques/ddd-kit/presentation';
-import { createInstance, type i18n } from 'i18next';
+import { createInstance, type i18n, type InitOptions } from 'i18next';
 import { describe, expect, it } from 'vitest';
 import { en, es, translateError, translateIssues } from './index.js';
 
@@ -19,9 +19,9 @@ declare module 'i18next' {
   }
 }
 
-function start(lng: string): i18n {
+function start(lng: string, options?: InitOptions): i18n {
   const instance = createInstance();
-  void instance.init({ lng, fallbackLng: 'en', resources, initAsync: false });
+  void instance.init({ lng, fallbackLng: 'en', resources, initAsync: false, ...options });
   return instance;
 }
 
@@ -96,6 +96,15 @@ describe('translateIssues', () => {
     const detail = 'Must match {{pattern}} or $t(errors:FORBIDDEN)';
     expect(translate({ code: 'too_small', detail }, { detail }, { code: '', detail }).formErrors).toEqual([detail, detail, detail]);
   });
+
+  it.each<InitOptions>([{ returnEmptyString: false }, { parseMissingKeyHandler: () => 'Missing' }, { returnDetails: true }])(
+    'keeps the text of the server with the options %o of the application',
+    (options) => {
+      const issues = [{ code: 'too_small', detail: 'Too short' }, { code: 'INVALID_URL', detail: 'Invalid URL' }];
+      const error = translateIssues(start('es', options).t, problem('INVALID_REQUEST', issues));
+      expect(error).toMatchObject({ formErrors: ['Too short', es.INVALID_URL] });
+    },
+  );
 
   it('returns any other error as it is', () => {
     const error = new TypeError('Failed');
