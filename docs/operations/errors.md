@@ -68,4 +68,4 @@ These cases do not reject with a `ProblemDetailsError`:
 
 ## What the user sees
 
-The kit renders no text. The `detail` of an error is the text of the server, or a text in English for `NETWORK_ERROR` and `UNKNOWN_ERROR`. The application translates by `code`.
+The kit renders no text. The `detail` of an error is the text of the server, or a text in English for `NETWORK_ERROR` and `UNKNOWN_ERROR`. [`/i18n`](../features/i18n/README.md) gives a text for the user by `code`.

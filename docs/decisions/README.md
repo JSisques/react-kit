@@ -23,8 +23,9 @@ Each file records one decision: what was decided, why, and what it costs.
 | [0009](0009-the-application-builds-its-dependencies.md) | The application builds its dependencies | Accepted |
 | [0010](0010-how-query-retries-and-invalidates.md) | How /query retries, invalidates and types errors | Accepted |
 | [0011](0011-errors-are-logged-inside-and-outside-the-boundary.md) | Errors are logged inside and outside the boundary | Accepted |
-| [0012](0012-server-errors-go-to-the-field-with-the-same-name.md) | Server errors go to the field with the same name | Accepted |
+| [0012](0012-server-errors-go-to-the-field-with-the-same-name.md) | Server errors go to the field with the same name | Accepted, changed by 0017 |
 | [0013](0013-the-url-owns-the-state-of-a-list.md) | The URL owns the state of a list | Accepted, changed by 0015 |
 | [0014](0014-the-server-decides-when-the-session-ends.md) | The server decides when the session ends | Accepted |
 | [0015](0015-the-kit-supports-react-native.md) | The kit supports React Native | Accepted |
 | [0016](0016-the-kit-ships-adapters-for-axios-and-apollo.md) | The kit ships adapters for axios and Apollo | Accepted |
+| [0017](0017-i18next-translates-the-errors-by-their-code.md) | i18next translates the errors by their code | Accepted |

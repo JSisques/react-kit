@@ -35,7 +35,7 @@ pnpm check
 | `test` | Runs every test once: the project `browser` in happy-dom, and `react-native` without a DOM and with the web APIs of React Native |
 | `build` | Compiles `src` without specs to `dist`. It does not empty `dist` first |
 
-`pnpm install` warns that `eslint-plugin-react` and `eslint-plugin-jsx-a11y` do not declare support for ESLint 10. The shared configuration adapts them. On Node.js 20 it also warns that Vitest 5 does not declare support for that version; CI checks that the tests still run there.
+`pnpm install` warns that `eslint-plugin-react` and `eslint-plugin-jsx-a11y` do not declare support for ESLint 10. The shared configuration adapts them. On Node.js 20 it also warns that Vitest 5 and i18next 27 do not declare support for that version; CI checks that the tests still run there.
 
 If CI fails with `Cannot update packageManagerDependencies`, the lockfile was written with the `pmOnFail=ignore` setting of pnpm, which leaves out the pnpm version. Run `pnpm install --lockfile-only --config.pmOnFail=download` and commit the lockfile.
 
