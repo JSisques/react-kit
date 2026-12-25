@@ -1,10 +1,5 @@
 import { Criteria, type IFilter, type ISort } from '@jsisques/ddd-kit/domain';
-import {
-  criteriaToQueryString,
-  type ICriteriaIssue,
-  type IParseCriteriaOptions,
-  queryStringToCriteria,
-} from '@jsisques/ddd-kit/presentation';
+import { criteriaToQueryString, type ICriteriaIssue, queryStringToCriteria } from '@jsisques/ddd-kit/presentation';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 export interface IListChangeOptions {
@@ -20,8 +15,11 @@ export interface IListUrl {
   readonly setQueryString: (queryString: string, options: Required<IListChangeOptions>) => void;
 }
 
+// Its name depends on the version of ddd-kit.
+type QueryStringOptions = Parameters<typeof queryStringToCriteria>[1];
+
 /** What the URL may ask for. Create it outside the component, so the criteria is the same object between renders. */
-export interface IListOptions extends IParseCriteriaOptions {
+export interface IListOptions extends QueryStringOptions {
   defaultPageSize: number;
 }
 
