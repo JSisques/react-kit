@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.0](https://github.com/JSisques/react-kit/compare/v0.1.0...v0.2.0) (2026-12-25)
+
+
+### Features
+
+* **http:** add the axios and Apollo adapters ([#28](https://github.com/JSisques/react-kit/issues/28)) ([090eb7e](https://github.com/JSisques/react-kit/commit/090eb7e8aefa7be563ba539d7cac07d163a7ce30))
+* **i18n:** add the texts of the common errors on i18next ([#38](https://github.com/JSisques/react-kit/issues/38)) ([0d9b80c](https://github.com/JSisques/react-kit/commit/0d9b80c7b9c5c8984def712004c7b3b95467efe8))
+* support ddd-kit 0.6 ([#37](https://github.com/JSisques/react-kit/issues/37)) ([c54001c](https://github.com/JSisques/react-kit/commit/c54001cdcfdf790cf2f2dfbc41628c8bd676b82e))
+* support ddd-kit 0.7 ([#40](https://github.com/JSisques/react-kit/issues/40)) ([9f20d6e](https://github.com/JSisques/react-kit/commit/9f20d6ea36fd7d965aad87dfc8a8c0dfff8885c4))
+* support React Native ([#27](https://github.com/JSisques/react-kit/issues/27)) ([61e39cb](https://github.com/JSisques/react-kit/commit/61e39cbf8a0cea37dcbe2353442c4215be338cb6))
+
+
+### Bug Fixes
+
+* **axios:** apply once what an interceptor changes in a repeated request ([#34](https://github.com/JSisques/react-kit/issues/34)) ([f2d838a](https://github.com/JSisques/react-kit/commit/f2d838aab63d24f3ca67803491d8d1bec1378e4d))
+
 ## 0.1.0 (2026-12-24)
 
 
