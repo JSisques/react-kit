@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/JSisques/react-kit/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* **theme:** add the theme module ([#47](https://github.com/JSisques/react-kit/issues/47)) ([40b439b](https://github.com/JSisques/react-kit/commit/40b439b158a750f1e00c455e4963ee367bae4005))
+
 ## [0.2.0](https://github.com/JSisques/react-kit/compare/v0.1.0...v0.2.0) (2026-12-25)
 
 
