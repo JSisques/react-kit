@@ -23,6 +23,7 @@ To work on the kit, run `pnpm install` and `pnpm check`.
 | [errors](features/errors/README.md) | Logs the errors of React and shows a fallback | |
 | [forms](features/forms/README.md) | Shows the errors of the server in a form | |
 | [i18n](features/i18n/README.md) | Translates the errors by their code with i18next | |
+| [theme](features/theme/README.md) | Shows the light or the dark theme. Only for the browser | |
 | [list-state](features/list-state/README.md) | Keeps the state of a list in the URL, or in memory | [Flows](features/list-state/flows.md) |
 
 ## Security

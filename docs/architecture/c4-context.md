@@ -39,7 +39,7 @@ flowchart LR
 | [`@jsisques/ddd-kit`](https://github.com/JSisques/ddd-kit) | Defines `ProblemDetailsError`, `Criteria`, `ILogger` and the pagination contracts | Required peer dependency |
 | React | Hooks, context and error boundaries | Required peer dependency |
 | React Native | The other place where the kit runs, with [some differences](../../README.md#react-native) | Not a peer dependency of the kit |
-| TanStack Query, zustand, react-hook-form | Data of the server, session store and forms | Optional peer dependencies, only for the modules that use them |
+| TanStack Query, zustand, react-hook-form | Data of the server, the stores of the session and the theme, and forms | Optional peer dependencies, only for the modules that use them |
 | axios, Apollo Client, RxJS | Clients of an application that does not use `/http` | Optional peer dependencies, only for `/axios` and `/apollo` |
 | i18next | Translates the texts of the application and of `/i18n` | Optional peer dependency, only for `/i18n` |
 | Backend | Answers REST or GraphQL, and decides when the refresh token ends | `fetch` from `src/http/create-http-client.ts`, or the axios or Apollo client of the application |
@@ -60,6 +60,7 @@ The package is the only deployable, so there is no container diagram. Each modul
 | `/errors` | None | [errors](../features/errors/README.md) |
 | `/forms` | react-hook-form | [forms](../features/forms/README.md) |
 | `/i18n` | i18next | [i18n](../features/i18n/README.md) |
+| `/theme` | zustand | [theme](../features/theme/README.md) |
 | `/list-state` | None | [list-state](../features/list-state/README.md) |
 | `/axios` | axios | [axios](../features/axios/README.md) |
 | `/apollo` | Apollo Client, RxJS. The [README](../../README.md#axios-and-apollo) also asks for `graphql` | [apollo](../features/apollo/README.md) |
@@ -74,3 +75,4 @@ The root entry point, `src/index.ts`, exports nothing. Exporting a module there 
 - [ADR-0015](../decisions/0015-the-kit-supports-react-native.md): React Native
 - [ADR-0016](../decisions/0016-the-kit-ships-adapters-for-axios-and-apollo.md): the adapters for axios and Apollo
 - [ADR-0017](../decisions/0017-i18next-translates-the-errors-by-their-code.md): the translation of the errors
+- [ADR-0020](../decisions/0020-the-theme-is-a-class-that-the-kit-puts-in-html.md): the theme

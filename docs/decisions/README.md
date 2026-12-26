@@ -30,3 +30,4 @@ Each file records one decision: what was decided, why, and what it costs.
 | [0016](0016-the-kit-ships-adapters-for-axios-and-apollo.md) | The kit ships adapters for axios and Apollo | Accepted |
 | [0017](0017-i18next-translates-the-errors-by-their-code.md) | i18next translates the errors by their code | Accepted |
 | [0018](0018-the-ui-components-live-in-their-own-package.md) | The UI components live in their own package | Accepted |
+| [0020](0020-the-theme-is-a-class-that-the-kit-puts-in-html.md) | The theme is a class that the kit puts in html | Accepted |
