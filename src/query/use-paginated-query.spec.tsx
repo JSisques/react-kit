@@ -65,4 +65,17 @@ describe('usePaginatedQuery', () => {
     expect(result.current.data).toBeUndefined();
     expect(result.current.isPending).toBe(true);
   });
+
+  it('should type the error that its options receive', () => {
+    const useOrders = () =>
+      usePaginatedQuery({
+        queryKey: ['orders'],
+        queryFn: async (): Promise<IPageData<string>> => ({ items: [], total: 0, page: 1, pageSize: 10 }),
+        retry: (_count, error) => {
+          expectTypeOf(error).toEqualTypeOf<ProblemDetailsError>();
+          return false;
+        },
+      });
+    expectTypeOf(useOrders).returns.toHaveProperty('data');
+  });
 });

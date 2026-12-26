@@ -48,6 +48,7 @@ Each module is a subpath, so an application installs only the libraries of the m
 | `/apollo` | Turns the failures of Apollo Client into `ProblemDetailsError` | `0.2.0` |
 | `/i18n` | Translates the errors by their `code` with i18next, with texts in Spanish and English | `0.2.0` |
 | `/theme` | Follows the light or dark theme of the system, or the one that the user chooses. Only for the browser | `0.3.0` |
+| `/trpc` | A tRPC client whose failures are a `ProblemDetailsError` | `0.3.0` |
 
 ### `/http`
 
@@ -139,6 +140,71 @@ const { data } = await apollo.query({ query: ORDERS, context: { fetchOptions: { 
 - With axios, an interceptor can change plain objects and arrays of `data` and `params` in place. For any other value, such as a `FormData`, a `Map` or an instance of a class, it has to assign a new one: a change in the same object would be applied again on the repeated request.
 - With Apollo, call `client.query` and `client.mutate` from TanStack Query, not the hooks of Apollo. Any error of the response rejects, even with partial data; keep the `errorPolicy` that Apollo has by default.
 - The adapters do not add `x-correlation-id` or `idempotency-key`.
+
+### `/trpc`
+
+For an application that calls its api with tRPC. It is a client, not a link ([ADR-0021](docs/decisions/0021-trpc-gets-a-client-not-a-link.md)): use `createProblemDetailsClient` instead of `createTRPCClient`. Its queries and mutations reject with the same `ProblemDetailsError` as `/http`.
+
+Install `@trpc/client` and `@trpc/server` 11.22.1 or later. This module needs `@jsisques/ddd-kit` 0.8 or later.
+
+```ts
+import { createProblemDetailsClient, httpLinkOptions } from '@jsisques/react-kit/trpc';
+import { httpBatchLink } from '@trpc/client';
+import type { AppRouter } from './router'; // the type of the router of the backend
+
+export const client = createProblemDetailsClient<AppRouter>({
+  links: [
+    httpBatchLink(
+      httpLinkOptions({
+        url: 'https://api.example.com/trpc',
+        headers: (): Record<string, string> => {
+          const { accessToken } = session.store.getState();
+          return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+        },
+      }),
+    ),
+  ],
+  onUnauthorized: session.refresh,
+});
+
+const order = await client.order.query({ id: '1' }, { signal });
+```
+
+The backend formats its errors with ddd-kit. Without this, the `code` of every error is `UNKNOWN_ERROR`, with the right `status`:
+
+```ts
+import { ErrorStatusRegistry } from '@jsisques/ddd-kit/transport';
+import { trpcErrorFormatter } from '@jsisques/ddd-kit/trpc';
+import { initTRPC } from '@trpc/server';
+
+const t = initTRPC.create({ errorFormatter: trpcErrorFormatter(new ErrorStatusRegistry()) });
+```
+
+For TanStack Query, use [`@trpc/tanstack-react-query`](https://trpc.io/docs/client/tanstack-react-query/setup). The kit does not wrap it. Its version 11.37 needs `@tanstack/react-query` 5.106 or later.
+
+```tsx
+import { createQueryClient, usePaginatedQuery } from '@jsisques/react-kit/query';
+import { createTRPCOptionsProxy } from '@trpc/tanstack-react-query';
+
+const queryClient = createQueryClient();
+export const trpc = createTRPCOptionsProxy<AppRouter>({ client, queryClient });
+
+function useOrderList(page: number) {
+  return usePaginatedQuery(trpc.orders.queryOptions({ page })); // `data` and `error` are typed
+}
+```
+
+- `httpLinkOptions` goes around the options of `httpLink`, `httpBatchLink` or `httpBatchStreamLink`. Each request sends `x-correlation-id`, which a repeated call keeps and the calls of a batch share. A request without a response, and a response that is not of tRPC, reject as in `/http`. Without it there is no id and those two failures are not converted. The errors of tRPC still are.
+- `onUnauthorized` is called once per HTTP response, so once for a batch. When it returns `true`, each call that failed with 401 is repeated once. The other calls of the batch are not.
+- The requests of the session `port` need a client without `onUnauthorized`, as in `/http`.
+- A cancelled call rejects with the reason of its `signal`. In a batch, tRPC aborts the request only when all its calls are cancelled. Until the response arrives, a cancelled call waits, and if it succeeds, it gets its data.
+- An error that `headers` or `onUnauthorized` throw reaches the caller unchanged.
+- `createQueryClient` repeats a query as with REST.
+- `usePaginatedQuery` keeps the previous page whenever only the input changes. If the input has the tenant, the page of another tenant shows while the new one loads.
+- `useQuery(...).error` keeps the type of tRPC, `TRPCClientErrorLike`, but the value is a `ProblemDetailsError`. `error instanceof ProblemDetailsError` narrows it. `setServerErrors`, `translateError` and `translateIssues` accept it as it is.
+- A subscription gives its errors to `onError` and `onConnectionStateChange` as `ProblemDetailsError`, and the kit does not repeat it. `httpSubscriptionLink` and `wsLink` do not take `httpLinkOptions`, so they send no correlation id.
+- An error inside a value that is still streaming, such as an async iterable in a result of `httpBatchStreamLink`, stays a `TRPCClientError`.
+- The kit adds no `idempotency-key`.
 
 ### `/composition`
 
@@ -546,7 +612,7 @@ The modules, except `/theme`, work in React Native 0.87 or later, with these dif
 | `/session` | The port keeps the refresh token, as below. There are no tabs |
 | `/list-state` | `useMemoryListUrl` takes the place of the router |
 | `/forms` | Fields use the `Controller` of react-hook-form instead of `register` |
-| `/axios`, `/apollo` | Not tested there |
+| `/axios`, `/apollo`, `/trpc` | Not tested there |
 | `/errors` | `createRootErrorHandlers` is only for the browser, because React Native creates the root itself |
 | `/theme` | Does not work: there is no `<html>`, `matchMedia` or `localStorage` |
 

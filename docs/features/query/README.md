@@ -3,7 +3,7 @@ title: Query
 owner: JSisques
 sources:
   - src/query/*.ts
-verified: 69ef31c
+verified: 40b439b
 status: current
 ---
 
@@ -57,6 +57,12 @@ If the `onSuccess` or `onSettled` of the mutation throws, TanStack Query counts 
 `usePaginatedQuery` compares the two keys without their last element. If they are equal, only the criteria changed, so the previous page stays on the screen. If they differ, for example in the tenant, it is not shown.
 
 That is why the criteria has to be the last element of the key, as in `keys.list(criteria)`.
+
+The key of tRPC is `[path, { input, type }]`, so its input is the last element. The previous page is kept whenever only the input changes. If the input has the tenant, the page of another tenant shows while the new one loads.
+
+## Options of another library
+
+`usePaginatedQuery` takes the type of the key and of the error from its options: `PaginatedQueryOptions<TItem, TQueryKey, TError>`. So `usePaginatedQuery(trpc.orders.queryOptions({ page }))` works without a cast. The error of the result is always typed as `ProblemDetailsError`, which is true for the client of [`/trpc`](../trpc/README.md).
 
 ## Depends on / used by
 

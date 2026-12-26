@@ -16,6 +16,7 @@ When a piece is planned, add it to a release with its issue. When its release is
 | Piece | Issue |
 |---|---|
 | `/theme`: the light or dark theme, from the system or chosen by the user ([ADR-0020](docs/decisions/0020-the-theme-is-a-class-that-the-kit-puts-in-html.md)) | [#45](https://github.com/JSisques/react-kit/issues/45) |
+| `/trpc`: a tRPC client whose failures are a `ProblemDetailsError`, and the repetition of a 401 ([ADR-0021](docs/decisions/0021-trpc-gets-a-client-not-a-link.md)) | [#49](https://github.com/JSisques/react-kit/issues/49) |
 
 ## In other repositories
 
