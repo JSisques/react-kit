@@ -11,6 +11,12 @@ When a piece is planned, add it to a release with its issue. When its release is
 | `/axios` and `/apollo`: their failures as `ProblemDetailsError`, and the repetition of a 401 ([ADR-0016](docs/decisions/0016-the-kit-ships-adapters-for-axios-and-apollo.md)) | [#22](https://github.com/JSisques/react-kit/issues/22) |
 | `/i18n`: the texts of the common errors in Spanish and English, on i18next ([ADR-0017](docs/decisions/0017-i18next-translates-the-errors-by-their-code.md)) | [#23](https://github.com/JSisques/react-kit/issues/23) |
 
+## Release 0.3.0
+
+| Piece | Issue |
+|---|---|
+| `/theme`: the light or dark theme, from the system or chosen by the user ([ADR-0020](docs/decisions/0020-the-theme-is-a-class-that-the-kit-puts-in-html.md)) | [#45](https://github.com/JSisques/react-kit/issues/45) |
+
 ## In other repositories
 
 | Piece | Issue |

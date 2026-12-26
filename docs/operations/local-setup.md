@@ -45,7 +45,7 @@ CI repeats the check on the lowest version of each Node.js line in `engines`. Th
 
 ## Add a module
 
-1. Create `src/<module>/` with an `index.ts` that exports its public API, and put the tests next to the code (`*.spec.ts` or `*.spec.tsx`). Add one to `tests/react-native` too.
+1. Create `src/<module>/` with an `index.ts` that exports its public API, and put the tests next to the code (`*.spec.ts` or `*.spec.tsx`). Add one to `tests/react-native` too, unless the module is only for the browser.
 2. Add the subpath to `exports` in `package.json`.
 3. Add its third-party libraries to `peerDependencies`, marked as optional in `peerDependenciesMeta`, and to `devDependencies` ([ADR-0003](../decisions/0003-one-package-with-a-subpath-per-module.md)).
 4. Update the module table of the [README](../../README.md) and the [roadmap](../../ROADMAP.md).

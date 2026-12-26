@@ -27,4 +27,5 @@ status: current
 | Problem details | The format of the errors of a REST API (RFC 9457). The kit turns the failures of a request into its error class, with [some exceptions](operations/errors.md#failed-requests) | A network error, which has the same class and `status` 0 | `ProblemDetailsError` of ddd-kit |
 | Correlation id | Identifies a request of `/http`. It stays the same when a 401 repeats the request. The adapters do not add it | Idempotency key | `x-correlation-id` |
 | Idempotency key | Lets the server recognize a repeated command. It is sent only when the application gives one | Correlation id | `Idempotency-Key` |
+| Preference (theme) | What the user chose: `light`, `dark` or `system` | The theme, which is what the page shows: `light` or `dark` | `IThemeState.preference` |
 | Server error (form) | An error of the backend shown in the form, with type `server` | A validation error of react-hook-form | `setServerErrors` |

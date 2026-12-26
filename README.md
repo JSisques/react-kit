@@ -47,6 +47,7 @@ Each module is a subpath, so an application installs only the libraries of the m
 | `/axios` | Turns the failures of an axios instance into `ProblemDetailsError` | `0.2.0` |
 | `/apollo` | Turns the failures of Apollo Client into `ProblemDetailsError` | `0.2.0` |
 | `/i18n` | Translates the errors by their `code` with i18next, with texts in Spanish and English | `0.2.0` |
+| `/theme` | Follows the light or dark theme of the system, or the one that the user chooses. Only for the browser | `0.3.0` |
 
 ### `/http`
 
@@ -433,6 +434,52 @@ if (!setServerErrors(form, translateIssues(t, error))) showToast(translateError(
 - An error that is already in a form keeps its text when the language changes, until the form is sent again.
 - The kit has no texts for the interface, such as "Save".
 
+### `/theme`
+
+Only for the browser. Install `zustand` 5 or later.
+
+```tsx
+import { createTheme } from '@jsisques/react-kit/theme';
+import { useStore } from 'zustand';
+
+// Where the application starts, outside any component
+export const theme = createTheme();
+
+function ThemeToggle() {
+  const current = useStore(theme.store, (state) => state.theme);
+  return <button onClick={theme.toggle}>{current === 'dark' ? 'Light theme' : 'Dark theme'}</button>;
+}
+```
+
+It puts the class `dark` in `<html>` with the dark theme, and removes it with the light one. [`ui-kit`](https://github.com/JSisques/ui-kit) has the colors.
+
+| Piece | What it does |
+|---|---|
+| `store` | The zustand store, read only. Its state has the `theme` that the page shows (`light` or `dark`) and the `preference` of the user (`light`, `dark` or `system`) |
+| `setPreference` | Changes the preference. With `system`, the first one, the theme follows the system and its changes |
+| `toggle` | Chooses the theme that the page does not show |
+
+- The choice is kept in `localStorage` and reaches the other tabs. Where `localStorage` cannot be used, it lasts until the page is closed.
+- The key is `theme`. Two applications on the same origin need different ones: `createTheme({ storageKey: 'admin-theme' })`.
+- Import the file that calls `createTheme` where the application starts, even if no component reads the theme.
+
+The page is light until the script of the application runs. To avoid that flash, copy this script to the `<head>` of `index.html`, with the same key:
+
+```html
+<script>
+  (() => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem('theme');
+    } catch {}
+    const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', dark);
+  })();
+</script>
+```
+
+A content security policy that blocks inline scripts needs the hash of this one.
+
 ### `/list-state`
 
 ```tsx
@@ -491,7 +538,7 @@ function OrdersPage() {
 
 ## React Native
 
-The modules work in React Native 0.87 or later, with these differences:
+The modules, except `/theme`, work in React Native 0.87 or later, with these differences:
 
 | Module | In React Native |
 |---|---|
@@ -501,6 +548,7 @@ The modules work in React Native 0.87 or later, with these differences:
 | `/forms` | Fields use the `Controller` of react-hook-form instead of `register` |
 | `/axios`, `/apollo` | Not tested there |
 | `/errors` | `createRootErrorHandlers` is only for the browser, because React Native creates the root itself |
+| `/theme` | Does not work: there is no `<html>`, `matchMedia` or `localStorage` |
 
 The tests use the web APIs of React Native 0.89, but not Hermes, a device or the `fetch` that Expo installs.
 
