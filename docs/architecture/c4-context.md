@@ -17,7 +17,7 @@ flowchart LR
     user(["User of the application"])
     dev(["Application developer"])
     subgraph runtime["Browser or React Native"]
-        app["Application<br/>Screens, use cases, router"]
+        app["Application<br/>Screens, hooks, router"]
         kit["<b>react-kit</b><br/>Hooks, providers and clients"]
         ddd["ddd-kit<br/>Contracts without a framework"]
         libs["Peer libraries<br/>React, TanStack Query,<br/>zustand, react-hook-form,<br/>axios, Apollo Client, RxJS,<br/>i18next"]
@@ -35,7 +35,7 @@ flowchart LR
 
 | Actor or system | Role | Integration |
 |---|---|---|
-| Application | Builds its ports and use cases, renders the interface and chooses the router | Imports the subpaths in `package.json:exports` |
+| Application | Builds its HTTP client and logger, calls the api from its hooks, renders the interface and chooses the router | Imports the subpaths in `package.json:exports` |
 | [`@jsisques/ddd-kit`](https://github.com/JSisques/ddd-kit) | Defines `ProblemDetailsError`, `Criteria`, `ILogger` and the pagination contracts | Required peer dependency |
 | React | Hooks, context and error boundaries | Required peer dependency |
 | React Native | The other place where the kit runs, with [some differences](../../README.md#react-native) | Not a peer dependency of the kit |
@@ -74,3 +74,4 @@ The root entry point, `src/index.ts`, exports nothing. Exporting a module there 
 - [ADR-0015](../decisions/0015-the-kit-supports-react-native.md): React Native
 - [ADR-0016](../decisions/0016-the-kit-ships-adapters-for-axios-and-apollo.md): the adapters for axios and Apollo
 - [ADR-0017](../decisions/0017-i18next-translates-the-errors-by-their-code.md): the translation of the errors
+- [ADR-0019](../decisions/0019-hooks-call-the-api-without-use-cases.md): how an application calls its api

@@ -50,7 +50,7 @@ flowchart TB
 ## Depends on / used by
 
 - Uses: `fetch`, and `withClientHeaders`, `toProblemDetailsError` and `toProblemDetailsErrorFromGraphQL` of ddd-kit.
-- Used by: the ports of the application. [`/session`](../session/README.md) connects through `headers` and `onUnauthorized`, without importing this module. [`/axios`](../axios/README.md) and [`/apollo`](../apollo/README.md) import `toNetworkError` and `parseJson`.
+- Used by: the functions of the api of the application, and the port of its session. [`/session`](../session/README.md) connects through `headers` and `onUnauthorized`, without importing this module. [`/axios`](../axios/README.md) and [`/apollo`](../apollo/README.md) import `toNetworkError` and `parseJson`.
 
 ## See also
 

@@ -19,7 +19,9 @@ React hooks and providers for the parts every application repeats: HTTP errors, 
 
 ## How an application uses it
 
-A component calls a hook, the hook runs a use case, and the use case uses a port. Each kind of state has one owner:
+A component calls a hook, and the hook calls the api through a function of its context ([ADR-0019](docs/decisions/0019-hooks-call-the-api-without-use-cases.md)). There are no use cases: the business rules live in the api. The examples of [`/composition`](#composition), [`/query`](#query) and [`/forms`](#forms) follow one operation from start to end.
+
+Each kind of state has one owner:
 
 | State | Owner |
 |---|---|
@@ -27,7 +29,7 @@ A component calls a hook, the hook runs a use case, and the use case uses a port
 | Shared client state: session, preferences, interface | zustand |
 | Filters, sorts and page of a list | The URL, or the screen in React Native |
 | Forms | react-hook-form |
-| Ports and use cases | A React context |
+| The HTTP client and the logger | A React context |
 
 ## Modules
 
@@ -36,7 +38,7 @@ Each module is a subpath, so an application installs only the libraries of the m
 | Subpath | What it does | Release |
 |---|---|---|
 | `/http` | One `fetch` client for REST and GraphQL that turns failures into `ProblemDetailsError` | `0.1.0` |
-| `/composition` | Gives components their ports and use cases through a typed context | `0.1.0` |
+| `/composition` | Gives the hooks the HTTP client and the logger through a typed context | `0.1.0` |
 | `/query` | Query keys, retry policy, typed errors and pagination for TanStack Query | `0.1.0` |
 | `/session` | Keeps the session in a zustand store, refreshes the access token and signs out | `0.1.0` |
 | `/errors` | Error boundary that writes to the `ILogger` port | `0.1.0` |
@@ -140,24 +142,26 @@ const { data } = await apollo.query({ query: ORDERS, context: { fetchOptions: { 
 ### `/composition`
 
 ```tsx
+import type { ILogger } from '@jsisques/ddd-kit/application';
 import { createComposition } from '@jsisques/react-kit/composition';
+import type { IHttpClient } from '@jsisques/react-kit/http';
 
-interface OrdersDependencies {
-  placeOrder: PlaceOrder;
-  listOrders: ListOrders;
+interface Dependencies {
+  http: IHttpClient;
+  logger: ILogger;
 }
 
-export const [OrdersProvider, useOrders] = createComposition<OrdersDependencies>('Orders');
+export const [DependenciesProvider, useDependencies] = createComposition<Dependencies>('App');
 
-// Where the application starts, outside any component
-const orders = { placeOrder: new PlaceOrder(api), listOrders: new ListOrders(api) };
+// Where the application starts, outside any component. `api` is the client of `/http`
+const dependencies = { http: api, logger };
 
-<OrdersProvider value={orders}>
+<DependenciesProvider value={dependencies}>
   <App />
-</OrdersProvider>;
+</DependenciesProvider>;
 
-// In a component
-const { placeOrder } = useOrders();
+// In a hook
+const { http } = useDependencies();
 ```
 
 Call `createComposition` once for the application, or once per bounded context. The hook throws outside its provider, with the name in the message.
@@ -165,32 +169,52 @@ Call `createComposition` once for the application, or once per bounded context. 
 A test or a story replaces one dependency and keeps the others:
 
 ```tsx
-<OrdersProvider value={{ ...orders, placeOrder: fakePlaceOrder }}>
+<DependenciesProvider value={{ ...dependencies, http: fakeHttp }}>
 ```
 
 ### `/query`
 
 Install `@tanstack/react-query` 5.55 or later.
 
+The functions of the api receive the client, so they do not need React:
+
+```ts
+import type { Criteria } from '@jsisques/ddd-kit/domain';
+import { criteriaToQueryString, type IPageData } from '@jsisques/ddd-kit/presentation';
+import type { IHttpClient } from '@jsisques/react-kit/http';
+
+export function listOrders(http: IHttpClient, criteria: Criteria, signal: AbortSignal) {
+  return http.get<IPageData<Order>>(`/orders?${criteriaToQueryString(criteria)}`, { signal });
+}
+
+export function placeOrder(http: IHttpClient, order: NewOrder) {
+  return http.post<void>('/orders', { body: order });
+}
+```
+
+The hooks call them:
+
 ```tsx
-import { criteriaToQueryString } from '@jsisques/ddd-kit/presentation';
+import type { Criteria } from '@jsisques/ddd-kit/domain';
 import { createQueryClient, createQueryKeys, usePaginatedQuery } from '@jsisques/react-kit/query';
+import { useMutation } from '@tanstack/react-query';
 
 const queryClient = createQueryClient(); // for the QueryClientProvider of TanStack Query
 
 const orderKeys = createQueryKeys('orders');
 
 function useOrderList(criteria: Criteria) {
+  const { http } = useDependencies(); // the hook of `/composition`
   return usePaginatedQuery({
     queryKey: orderKeys.list(criteria),
-    queryFn: ({ signal }) => api.get<IPageData<Order>>(`/orders?${criteriaToQueryString(criteria)}`, { signal }),
+    queryFn: ({ signal }) => listOrders(http, criteria, signal),
   });
 }
 
 function usePlaceOrder() {
-  const { placeOrder } = useOrders();
+  const { http } = useDependencies();
   return useMutation({
-    mutationFn: (order: NewOrder) => placeOrder.execute(order),
+    mutationFn: (order: NewOrder) => placeOrder(http, order),
     meta: { invalidates: [orderKeys.all] },
   });
 }
@@ -310,21 +334,22 @@ Install `react-hook-form` 7.55 or later.
 
 ```tsx
 import { setServerErrors } from '@jsisques/react-kit/forms';
-import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 
 function OrderForm() {
   const form = useForm<NewOrder>();
   const { errors } = form.formState;
-  const { mutate } = useMutation({
-    mutationFn: (order: NewOrder) => placeOrder.execute(order),
-    onError: (error) => {
-      if (!setServerErrors(form, error)) showToast(error);
-    },
-  });
+  const { mutate } = usePlaceOrder(); // the hook of `/query`
+
+  const submit = (order: NewOrder) =>
+    mutate(order, {
+      onError: (error) => {
+        if (!setServerErrors(form, error)) showToast(error);
+      },
+    });
 
   return (
-    <form onSubmit={form.handleSubmit((order) => mutate(order))}>
+    <form onSubmit={form.handleSubmit(submit)}>
       <input {...form.register('email')} />
       <p>{errors.email?.message}</p>
       <p>{errors.root?.server?.message}</p>

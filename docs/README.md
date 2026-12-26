@@ -17,7 +17,7 @@ To work on the kit, run `pnpm install` and `pnpm check`.
 | [http](features/http/README.md) | One client for REST and GraphQL | [Flows](features/http/flows.md) |
 | [axios](features/axios/README.md) | Gives axios the errors and the 401 rule of the kit | |
 | [apollo](features/apollo/README.md) | Gives Apollo Client the errors and the 401 rule of the kit | |
-| [composition](features/composition/README.md) | Gives components their ports and use cases | |
+| [composition](features/composition/README.md) | Gives the hooks the HTTP client and the logger | |
 | [query](features/query/README.md) | Retries, keys and pages for TanStack Query | |
 | [session](features/session/README.md) | Restores, renews and closes the session | [States](features/session/states.md), [flows](features/session/flows.md) |
 | [errors](features/errors/README.md) | Logs the errors of React and shows a fallback | |

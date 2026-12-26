@@ -18,7 +18,7 @@ status: current
 | Restoring | The application has started and nobody knows yet if there is a session | Signed out | `SessionState.status` |
 | Generation | Counter that changes when the session closes, so an older refresh cannot open it again | A version of the token | `generation` in `create-session.ts` |
 | Adapter | `/axios` or `/apollo`: connects a client of the application to `ProblemDetailsError` and to the repetition of a 401 | The adapter of the router, `IListUrl`, which the application writes | `addProblemDetails`, `createProblemDetailsLink` |
-| Dependencies | The ports and use cases that the application builds and gives to its components | npm dependencies | `createComposition` |
+| Dependencies | What the application builds and gives to its hooks: the HTTP client and the logger | npm dependencies | `createComposition` |
 | Criteria | The filters, sorts and page of a list. ddd-kit defines it | The query string, which is its text form | `Criteria` of ddd-kit |
 | Requested criteria | The criteria of the last change, ahead of the URL while the router navigates | `criteria`, which is what the URL says | `IListState.requestedCriteria` |
 | Issue (list) | Why a wrong parameter of the URL was left out | An issue of a `ProblemDetailsError` | `IListState.issues` |
