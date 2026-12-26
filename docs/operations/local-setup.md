@@ -41,7 +41,7 @@ If CI fails with `Cannot update packageManagerDependencies`, the lockfile was wr
 
 The tests of React Native are in `tests/react-native`. Its `setup.js` replaces the web APIs of Node.js with those of React Native, and answers for the native side. `pnpm vitest run --project react-native` runs only them.
 
-CI repeats the check on the lowest version of each Node.js line in `engines`. The `check-lowest-peers` job repeats it on the lowest versions in `peerDependencies`. Change the matrix of `ci.yml` when `engines` changes, change that job when a peer range changes, and add every new job to the `needs` of `ci-ok`, the job that the branch protection of `main` requires. CodeQL runs in its own workflow and is required apart.
+CI repeats the check on the lowest version of each Node.js line in `engines`. The `check-lowest-peers` job repeats it on the lowest versions in `peerDependencies`, without `/trpc`, which needs a later ddd-kit. `check-lowest-peers-trpc` checks that module on its own lowest versions. Change the matrix of `ci.yml` when `engines` changes, change those jobs when a peer range changes, and add every new job to the `needs` of `ci-ok`, the job that the branch protection of `main` requires. CodeQL runs in its own workflow and is required apart.
 
 ## Add a module
 

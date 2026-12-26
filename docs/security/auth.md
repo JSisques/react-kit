@@ -6,6 +6,7 @@ sources:
   - src/http/create-http-client.ts
   - src/axios/add-problem-details.ts
   - src/apollo/create-problem-details-link.ts
+  - src/trpc/create-problem-details-client.ts
 verified: f2d838a
 status: current
 ---
@@ -52,7 +53,7 @@ The kit never writes the access token to a storage, the console or the other tab
 | A 4xx on refresh closes the session in every tab | `create-session.ts:runRefresh` |
 | Closing the session empties the query cache | `create-session.ts:closeHere` |
 | One session request at a time: in all the tabs with Web Locks, and only in this session, with a queue in memory, without them | `create-session.ts:createQueue` |
-| A 401 repeats the request once at most | `create-http-client.ts:send`, `add-problem-details.ts`, `create-problem-details-link.ts` |
+| A 401 repeats the request once at most | `create-http-client.ts:send`, `add-problem-details.ts`, `create-problem-details-link.ts`, `create-problem-details-client.ts` |
 | Secure storage of the refresh token in React Native | The port of the application. The kit cannot check it |
 | Cookie attributes, `POST` only and the check of `Origin` | The backend. The kit cannot check them. The full list is in [ADR-0014](../decisions/0014-the-server-decides-when-the-session-ends.md) |
 

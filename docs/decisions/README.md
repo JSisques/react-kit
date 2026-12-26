@@ -2,7 +2,7 @@
 title: "Architecture Decision Records"
 owner: JSisques
 sources: # none: this list describes the ADRs next to it, not code
-verified: 69ef31c # when the list was last compared with the ADRs
+verified: 40b439b # when the list was last compared with the ADRs
 status: current
 ---
 
@@ -32,3 +32,4 @@ Each file records one decision: what was decided, why, and what it costs.
 | [0018](0018-the-ui-components-live-in-their-own-package.md) | The UI components live in their own package | Accepted |
 | [0019](0019-hooks-call-the-api-without-use-cases.md) | Hooks call the api without use cases | Accepted |
 | [0020](0020-the-theme-is-a-class-that-the-kit-puts-in-html.md) | The theme is a class that the kit puts in html | Accepted |
+| [0021](0021-trpc-gets-a-client-not-a-link.md) | tRPC gets a client, not a link | Accepted |

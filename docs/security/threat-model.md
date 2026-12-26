@@ -6,6 +6,7 @@ sources:
   - src/http/create-http-client.ts
   - src/axios/add-problem-details.ts
   - src/apollo/create-problem-details-link.ts
+  - src/trpc/create-problem-details-client.ts
   - src/errors/log-error.ts
   - src/list-state/use-list-state.ts
   - .github/workflows/*.yml
