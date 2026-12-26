@@ -4,7 +4,15 @@ import { ErrorStatusRegistry, toProblemDetails } from '@jsisques/ddd-kit/transpo
 import { toTRPCError, trpcErrorFormatter } from '@jsisques/ddd-kit/trpc';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import { httpBatchLink, httpBatchStreamLink, httpLink, localLink, TRPCClientError, type TRPCLink } from '@trpc/client';
+import {
+  httpBatchLink,
+  httpBatchStreamLink,
+  httpLink,
+  TRPCClientError,
+  type TRPCLink,
+  // Its name in the lowest version of the peer range. Later ones also have `localLink`.
+  unstable_localLink as localLink,
+} from '@trpc/client';
 import { initTRPC, TRPCError } from '@trpc/server';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { observable } from '@trpc/server/observable';
