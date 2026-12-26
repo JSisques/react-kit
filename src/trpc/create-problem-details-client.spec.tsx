@@ -175,6 +175,23 @@ it('should reject with the same error that the headers of the application throw'
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
+it.each(['{"message":"Hello"}', 'OK'])('should reject when a 200 is not of tRPC: %s', async (body) => {
+  fetchMock.mockResolvedValue(new Response(body));
+
+  const error = await failureOf(createClient().order.query());
+
+  expect(error).toBeInstanceOf(ProblemDetailsError);
+  expect(error).toMatchObject({ status: 200, code: 'UNKNOWN_ERROR' });
+});
+
+it('should keep the cause when a response of tRPC cannot be decoded', async () => {
+  fetchMock.mockResolvedValue(new Response('[{"error":{}}]'));
+
+  const error = await failureOf(createClient().order.query());
+
+  expect(error).toMatchObject({ status: 200, code: 'UNKNOWN_ERROR', cause: expect.any(Error) });
+});
+
 it('should not take an error of the headers for a network error when the call is repeated', async () => {
   const failure = new TypeError('No tenant');
   const given = vi.fn(async () => ({ authorization: 'old' })).mockResolvedValueOnce({ authorization: 'old' }).mockRejectedValueOnce(failure);
@@ -268,6 +285,21 @@ describe('onUnauthorized', () => {
     const onUnauthorized = renew();
     await failureOf(createClient({ onUnauthorized }).place.mutate());
     expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('should not send again a call that is cancelled while it runs and returns %s', async (isRenewed) => {
+    const controller = new AbortController();
+    const onUnauthorized = () => {
+      controller.abort();
+      token = 'new';
+      return isRenewed;
+    };
+    const client = createClient({ onUnauthorized });
+
+    const [cancelled] = await Promise.all([failureOf(client.pay.mutate(undefined, { signal: controller.signal })), failureOf(client.pay.mutate())]);
+
+    expect(cancelled).toBe(controller.signal.reason);
+    expect(fetchMock.mock.calls[1]?.[0] ?? '').not.toContain('pay,pay');
   });
 
   it('should reject with the error that it throws', async () => {

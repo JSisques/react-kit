@@ -77,6 +77,7 @@ sequenceDiagram
 - A call is repeated once at most. The calls of the batch that did not fail with 401 are not repeated.
 - `onUnauthorized` is called once per HTTP response, also when the streamed calls of `httpBatchStreamLink` fail at different times. A call that fails after `onUnauthorized` answered is repeated on its own.
 - With `httpLink`, each call has its own response, so each one calls `onUnauthorized`. `refresh` of [`/session`](../session/README.md) makes them share one refresh.
+- A call that is cancelled while `onUnauthorized` runs is not repeated. It rejects with the reason of its signal.
 - A subscription is never repeated.
 
 ## Failures
@@ -113,6 +114,7 @@ sequenceDiagram
 |---|---|
 | `useQuery(...).error` has the type `TRPCClientErrorLike` | `@trpc/tanstack-react-query` declares it. The value is a `ProblemDetailsError` ([ADR-0021](../../decisions/0021-trpc-gets-a-client-not-a-link.md)) |
 | An error inside a value that is still streaming stays a `TRPCClientError` | It does not go through the link. It happens with a nested async iterable or promise of `httpBatchStreamLink` |
+| With `httpBatchStreamLink`, a 200 that is neither of tRPC nor HTML can reject with another error | The stream is not read before tRPC does, so only the `Content-Type` of HTML is recognised |
 | A cancelled call of a batch can still resolve | tRPC aborts the request only when all the calls of the batch are cancelled |
 | No correlation id with `httpSubscriptionLink` and `wsLink` | They do not take `httpLinkOptions` |
 | The previous page can be of another tenant | The key of tRPC ends with the input, so [`usePaginatedQuery`](../query/README.md#keep-the-previous-page) keeps the page when only the input changes |

@@ -87,7 +87,9 @@ function createProblemDetailsLink<TRouter extends AnyRouter>(onUnauthorized: (()
               if (!isUnauthorized || isRepeated || op.type === 'subscription') return fail(problem);
               renew(error).then((isRenewed) => {
                 if (isClosed) return;
-                if (isRenewed) send(true);
+                // A batch with other calls would send this one even if it is cancelled.
+                if (op.signal?.aborted) fail(op.signal.reason);
+                else if (isRenewed) send(true);
                 else fail(problem);
               }, fail);
             },
@@ -113,7 +115,11 @@ function toProblem(error: unknown, operation: Operation): unknown {
   }
   const cause = causeOf(error);
   if (cause instanceof ProblemDetailsError) return cause;
-  if (response) return toProblemDetailsError(error.meta?.responseJSON, response.status);
+  if (response) {
+    const problem = toProblemDetailsError(error.meta?.responseJSON, response.status);
+    problem.cause = cause;
+    return problem;
+  }
   // The connection dropped in the middle of a stream. Before the request is sent, the error is of the application.
   if (cause instanceof TypeError && requestOf(operation.context)?.isSent) return toNetworkError(cause);
   return cause;
