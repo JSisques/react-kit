@@ -13,9 +13,9 @@ export type Composition<TDependencies extends object> = readonly [
 ];
 
 /**
- * Creates a provider and a hook for a set of ports and use cases. Call it once for the application, or once
- * per bounded context. The `name` identifies the set in React DevTools and in the error of the hook, which
- * throws outside its provider.
+ * Creates a provider and a hook for a set of dependencies, such as the HTTP client and the logger. Call it once
+ * for the application, or once per bounded context. The `name` identifies the set in React DevTools and in the
+ * error of the hook, which throws outside its provider.
  */
 export function createComposition<TDependencies extends object>(name: string): Composition<TDependencies> {
   const Context = createContext<TDependencies | null>(null);

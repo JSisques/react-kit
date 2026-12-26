@@ -9,7 +9,7 @@ status: current
 
 # ADR-0002: Hooks and use cases, with TanStack Query and zustand
 
-- **Status:** Accepted
+- **Status:** Accepted. [ADR-0019](0019-hooks-call-the-api-without-use-cases.md) replaces the use cases and ports between the hook and the api. The owner of each kind of state does not change
 - **Date:** 2026-12-23
 
 ## Decision
