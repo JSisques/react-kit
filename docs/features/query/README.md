@@ -3,7 +3,7 @@ title: Query
 owner: JSisques
 sources:
   - src/query/*.ts
-verified: 40b439b
+verified: f359cc9
 status: current
 ---
 
@@ -47,8 +47,20 @@ sequenceDiagram
     M->>C: succeeds, with meta.invalidates
     loop each key
         C->>Q: invalidate the queries that start with the key
+        opt a request from before the change is still on its way
+            Q-->>C: answers
+            C->>Q: invalidate that query again
+        end
     end
 ```
+
+A request that was on its way read the server before the change, so its answer can be old:
+
+| The query that is loading | What happens |
+|---|---|
+| A component uses it, and it has data | TanStack Query replaces the request. The data stays on the screen meanwhile |
+| A component uses it, and it loads for the first time | The request ends, its answer shows, and the query is asked again |
+| No component uses it | The request ends and the query is marked as old. It is not asked again until a component uses it |
 
 If the `onSuccess` or `onSettled` of the mutation throws, TanStack Query counts it as failed and nothing is invalidated.
 
