@@ -32,10 +32,32 @@ export function createQueryClient(config: QueryClientConfig = {}): QueryClient {
   // A subscription, and not `onSuccess` of a new MutationCache, so the application can bring its own cache.
   client.getMutationCache().subscribe((event) => {
     if (event.type !== 'updated' || event.action.type !== 'success') return;
-    for (const queryKey of event.mutation.meta?.invalidates ?? []) void client.invalidateQueries({ queryKey });
+    for (const queryKey of event.mutation.meta?.invalidates ?? []) invalidate(client, queryKey);
   });
 
   return client;
+}
+
+/**
+ * A request that was on its way read the server before the change, and its answer marks the query as valid again.
+ * TanStack Query replaces it only when a component uses the query and it has data. The other requests are not
+ * cancelled, because that rejects the callers of `fetchQuery`: their query is invalidated again when they answer.
+ */
+function invalidate(client: QueryClient, queryKey: QueryKey): void {
+  const loading = client
+    .getQueryCache()
+    .findAll({ queryKey, fetchStatus: 'fetching' })
+    .map((query) => ({ query, request: query.promise }));
+
+  void client.invalidateQueries({ queryKey });
+
+  for (const { query, request } of loading) {
+    if (query.promise !== request) continue;
+    request?.then(
+      () => client.invalidateQueries({ predicate: (cached) => cached === query }),
+      () => undefined, // Without an answer, the query is still invalidated
+    );
+  }
 }
 
 /** No response (status 0) and 5xx can be temporary. A 4xx fails again, and so does an error of the code. */
