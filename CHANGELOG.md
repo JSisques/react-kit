@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/JSisques/react-kit/compare/v0.3.0...v0.3.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **query:** refresh the queries that load while a mutation succeeds ([#52](https://github.com/JSisques/react-kit/issues/52)) ([f200e23](https://github.com/JSisques/react-kit/commit/f200e232b7e097dc0357a4bab1a35bf4abe08f18))
+
 ## [0.3.0](https://github.com/JSisques/react-kit/compare/v0.2.0...v0.3.0) (2026-12-26)
 
 
