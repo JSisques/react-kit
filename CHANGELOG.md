@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/JSisques/react-kit/compare/v0.3.1...v0.4.0) (2026-12-30)
+
+
+### Features
+
+* support ddd-kit 0.9 and 0.10 ([#55](https://github.com/JSisques/react-kit/issues/55)) ([c97b6f8](https://github.com/JSisques/react-kit/commit/c97b6f8b90005f8892f7aeb48d873d168f52fdeb))
+
 ## [0.3.1](https://github.com/JSisques/react-kit/compare/v0.3.0...v0.3.1) (2026-12-30)
 
 
