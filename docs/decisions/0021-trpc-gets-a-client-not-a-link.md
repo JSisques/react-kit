@@ -42,7 +42,7 @@ The issue [#49](https://github.com/JSisques/react-kit/issues/49) proposed a link
 ## Consequences
 
 - The rule that repeats a 401 is now in four places: `/http`, `/axios`, `/apollo` and `/trpc`. A change in one has to reach the others.
-- `/trpc` needs ddd-kit 0.8 or later. The other modules still accept 0.5 to 0.8.
+- `/trpc` needs ddd-kit 0.8 or later. The other modules still accept 0.5 or later.
 - The backend needs `trpcErrorFormatter` of `@jsisques/ddd-kit/trpc`. Without it the `code` is `UNKNOWN_ERROR`.
 - `useQuery(...).error` keeps the declared type `TRPCClientErrorLike`, while the value is a `ProblemDetailsError`. `instanceof` narrows it.
 - `usePaginatedQuery` takes the type of the key and of the error of its options, so the options of tRPC fit without a cast.
